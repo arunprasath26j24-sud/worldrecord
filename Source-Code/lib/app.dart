@@ -1,16 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/home_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/practice_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/vocabulary_screen.dart';
+import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 
+enum _AppStage { splash, onboarding, home }
+
 class LexivoApp extends StatefulWidget {
-  const LexivoApp({super.key, this.showSplash = true});
+  const LexivoApp({
+    super.key,
+    this.showSplash = true,
+    this.showOnboarding,
+  });
 
   final bool showSplash;
+  final bool? showOnboarding;
 
   @override
   State<LexivoApp> createState() => _LexivoAppState();
@@ -18,8 +27,45 @@ class LexivoApp extends StatefulWidget {
 
 class _LexivoAppState extends State<LexivoApp> {
   final ThemeMode _themeMode = ThemeMode.system;
-  late bool _showingSplash = widget.showSplash;
+  late _AppStage _stage = widget.showSplash
+      ? _AppStage.splash
+      : ((widget.showOnboarding ?? false) ? _AppStage.onboarding : _AppStage.home);
+  bool _onboardingCompleted = false;
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.showOnboarding == null) {
+      _loadOnboardingState();
+    } else {
+      _onboardingCompleted = !widget.showOnboarding!;
+    }
+  }
+
+  Future<void> _loadOnboardingState() async {
+    final completed = await StorageService.hasCompletedOnboarding();
+    if (!mounted) return;
+    _onboardingCompleted = completed;
+  }
+
+  void _handleSplashFinished() {
+    final shouldShowOnboarding = widget.showOnboarding ?? !_onboardingCompleted;
+    setState(() {
+      _stage = shouldShowOnboarding ? _AppStage.onboarding : _AppStage.home;
+    });
+  }
+
+  Future<void> _handleOnboardingComplete() async {
+    if (widget.showOnboarding == null) {
+      await StorageService.setOnboardingCompleted(true);
+    }
+    if (!mounted) return;
+    setState(() {
+      _onboardingCompleted = true;
+      _stage = _AppStage.home;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +107,18 @@ class _LexivoAppState extends State<LexivoApp> {
       ),
     );
 
+    final Widget activeScreen = switch (_stage) {
+      _AppStage.splash => SplashScreen(
+          key: const ValueKey('lexivo-splash'),
+          onFinished: _handleSplashFinished,
+        ),
+      _AppStage.onboarding => OnboardingScreen(
+          key: const ValueKey('lexivo-onboarding'),
+          onComplete: _handleOnboardingComplete,
+        ),
+      _AppStage.home => mainShell,
+    };
+
     return MaterialApp(
       title: 'Lexivo',
       debugShowCheckedModeBanner: false,
@@ -71,12 +129,7 @@ class _LexivoAppState extends State<LexivoApp> {
         duration: const Duration(milliseconds: 450),
         switchInCurve: Curves.easeOut,
         switchOutCurve: Curves.easeIn,
-        child: _showingSplash
-            ? SplashScreen(
-                key: const ValueKey('lexivo-splash'),
-                onFinished: () => setState(() => _showingSplash = false),
-              )
-            : mainShell,
+        child: activeScreen,
       ),
     );
   }

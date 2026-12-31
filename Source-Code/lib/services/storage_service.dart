@@ -9,6 +9,7 @@ class StorageService {
   StorageService._();
 
   static const _wordsKey = 'lexivo_words';
+  static const _onboardingKey = 'lexivo_onboarding_completed';
 
   static Future<List<WordEntry>> loadWords() async {
     final prefs = await SharedPreferences.getInstance();
@@ -25,5 +26,15 @@ class StorageService {
     final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(words.map((w) => w.toJson()).toList());
     await prefs.setString(_wordsKey, encoded);
+  }
+
+  static Future<bool> hasCompletedOnboarding() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_onboardingKey) ?? false;
+  }
+
+  static Future<void> setOnboardingCompleted([bool completed = true]) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_onboardingKey, completed);
   }
 }
