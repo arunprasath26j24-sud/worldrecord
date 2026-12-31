@@ -234,4 +234,19 @@ void main() {
     await tester.pump();
     expect(find.text('Tap play to hear pronunciation'), findsOneWidget);
   });
+
+  testWidgets('VocabularySearchScreen filters words by difficulty level', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: VocabularySearchScreen(
+          initialDifficulty: WordDifficulty.beginner,
+        ),
+      ),
+    );
+
+    // Beginner words appear; advanced word "Eloquent" is filtered out
+    expect(find.text('Itinerary'), findsOneWidget);
+    expect(find.text('Eloquent'), findsOneWidget); // chip only
+    expect(find.text('4 found'), findsOneWidget);
+  });
 }

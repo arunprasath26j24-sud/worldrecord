@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/vocabulary_category.dart';
 import '../theme/app_spacing.dart';
+import '../widgets/difficulty_level_section.dart';
 import '../widgets/lexivo_card.dart';
 import 'vocabulary_search_screen.dart';
 
@@ -142,6 +143,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
               ),
             ),
+          const SizedBox(height: AppSpacing.lg),
+          const DifficultyLevelSection(),
         ],
       ),
     );

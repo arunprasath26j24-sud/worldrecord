@@ -4,7 +4,7 @@
 > **Platform:** Android & Web (Flutter)  
 > **Package Name:** `lexivo` (`com.example.lexivo`)  
 > **Latest Release:** `v1.0.0` (In Progress)  
-> **Status:** Vocabulary Categories, Beginner Examples, Pronunciation, Word Detail, Search, 5-Tab Nav, Home, Auth, Onboarding, Splash & Design System Complete
+> **Status:** Difficulty Levels, Vocabulary Categories, Beginner Examples, Pronunciation, Word Detail, Search, 5-Tab Nav, Home, Auth, Onboarding, Splash & Design System Complete
 
 ---
 
@@ -66,6 +66,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 - **5-Tab Bottom Navigation (`LexivoApp`):** **Home**, **Explore** (`ExploreScreen`), **Practice** (`PracticeScreen`), **Saved** (`SavedScreen`), and **Profile** (`ProfileScreen` with active session info and sign-out confirmation).
 - **`VocabularySearchScreen`** (`lib/screens/vocabulary_search_screen.dart`) — Instant search across terms, definitions, categories, parts of speech, and synonyms with clickable suggestion chips, live autocomplete, bookmark toggles, and navigation to `WordDetailScreen`.
 - **`WordDetailScreen`** (`lib/screens/word_detail_screen.dart`) — Detailed vocabulary view featuring the word hero card, phonetic pronunciation with `PronunciationControl`, part of speech, color-coded difficulty level (`Beginner` / `Intermediate` / `Advanced`), meaning, numbered beginner-friendly **Simple Examples & Usage** cards (`ExampleSentence`), synonyms, bookmark toggle, and practice button.
+- **`DifficultyLevelSection`** (`lib/widgets/difficulty_level_section.dart`) — Difficulty-based learning section for **Beginner**, **Intermediate**, and **Advanced** vocabulary levels with word counts, 3-bar level indicators, and tap-to-filter navigation into `VocabularySearchScreen` (also equipped with live `All / Beginner / Intermediate / Advanced` filter chips).
 - **`PronunciationService` & `PronunciationControl`** (`lib/services/pronunciation_service.dart`, `lib/widgets/pronunciation_control.dart`) — Manages pronunciation playback with play, pause, resume, and stop controls plus a live progress indicator across `WordDetailScreen` and `VocabularySearchScreen`. *(Uses local timed playback ready to swap with a TTS/audio backend such as `flutter_tts` or `audioplayers`.)*
 - **`LexivoButton`** (`lib/widgets/lexivo_button.dart`) — Supports `primary`, `tonal`, `secondary`, and `ghost` variants with optional icon, loading indicator, and `expand` mode.
 - **`LexivoCard`** (`lib/widgets/lexivo_card.dart`) — Supports `surface`, `filled`, and `hero` (gradient) variants with consistent borders, radii, padding, and optional `onTap`.
@@ -127,6 +128,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 │   │   │   └── app_theme.dart    # Light & dark ThemeData configuration
 │   │   ├── widgets/
 │   │   │   ├── empty_state_card.dart # Reusable empty-state card widget
+│   │   │   ├── difficulty_level_section.dart # Beginner/Intermediate/Advanced cards
 │   │   │   ├── lexivo_button.dart    # Standard button variants
 │   │   │   ├── lexivo_card.dart      # Standard card variants
 │   │   │   ├── lexivo_logo.dart      # Branded geometric logo & header

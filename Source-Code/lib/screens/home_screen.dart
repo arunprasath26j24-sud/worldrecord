@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/vocabulary_category.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import '../widgets/difficulty_level_section.dart';
 import '../widgets/lexivo_card.dart';
 import '../widgets/lexivo_logo.dart';
 import 'vocabulary_search_screen.dart';
@@ -348,6 +349,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               },
             ),
+
+          const SizedBox(height: AppSpacing.xl),
+
+          // Difficulty-Based Learning Section
+          const DifficultyLevelSection(),
         ],
       ),
     );

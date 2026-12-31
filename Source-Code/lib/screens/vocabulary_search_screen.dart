@@ -14,11 +14,13 @@ class VocabularySearchScreen extends StatefulWidget {
     super.key,
     this.words = WordEntry.sampleLibrary,
     this.initialQuery = '',
+    this.initialDifficulty,
     this.onToggleFavorite,
   });
 
   final List<WordEntry> words;
   final String initialQuery;
+  final WordDifficulty? initialDifficulty;
   final ValueChanged<WordEntry>? onToggleFavorite;
 
   @override
@@ -30,6 +32,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
     text: widget.initialQuery,
   );
   late String _query = widget.initialQuery;
+  late WordDifficulty? _selectedDifficulty = widget.initialDifficulty;
   final Set<String> _localFavorites = {};
   final PronunciationService _pronunciationService = PronunciationService();
 
@@ -74,8 +77,11 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
 
   List<WordEntry> get _matchingWords {
     final normalized = _query.trim().toLowerCase();
-    if (normalized.isEmpty) return widget.words;
     return widget.words.where((word) {
+      if (_selectedDifficulty != null && word.difficulty != _selectedDifficulty) {
+        return false;
+      }
+      if (normalized.isEmpty) return true;
       return word.term.toLowerCase().contains(normalized) ||
           word.definition.toLowerCase().contains(normalized) ||
           word.category.toLowerCase().contains(normalized) ||
@@ -148,6 +154,29 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
                     )
                   : null,
             ),
+          ),
+
+          // Difficulty Filter Chips
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              ChoiceChip(
+                key: const ValueKey('difficulty-filter-all'),
+                label: const Text('All'),
+                selected: _selectedDifficulty == null,
+                onSelected: (_) => setState(() => _selectedDifficulty = null),
+              ),
+              ...WordDifficulty.values.map(
+                (level) => ChoiceChip(
+                  key: ValueKey('difficulty-filter-${level.name}'),
+                  label: Text(level.label),
+                  selected: _selectedDifficulty == level,
+                  onSelected: (_) => setState(() => _selectedDifficulty = level),
+                ),
+              ),
+            ],
           ),
 
           // Suggestions Row
