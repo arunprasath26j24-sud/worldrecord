@@ -15,11 +15,13 @@ class QuizScreen extends StatefulWidget {
     this.words = WordEntry.sampleLibrary,
     this.initialDifficulty,
     this.questions,
+    this.onQuizCompleted,
   });
 
   final List<WordEntry> words;
   final WordDifficulty? initialDifficulty;
   final List<QuizQuestion>? questions;
+  final void Function(int correct, int total)? onQuizCompleted;
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -86,6 +88,7 @@ class _QuizScreenState extends State<QuizScreen> {
         _selectedOptionIndex = null;
       });
     } else {
+      widget.onQuizCompleted?.call(_score, _questions.length);
       setState(() => _isCompleted = true);
     }
   }

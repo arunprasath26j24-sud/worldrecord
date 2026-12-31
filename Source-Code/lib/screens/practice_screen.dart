@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/word_entry.dart';
 import '../services/bookmark_service.dart';
+import '../services/progress_service.dart';
 import '../services/pronunciation_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -18,10 +19,12 @@ class PracticeScreen extends StatefulWidget {
     super.key,
     this.words = WordEntry.sampleLibrary,
     this.bookmarkService,
+    this.progressService,
   });
 
   final List<WordEntry> words;
   final BookmarkService? bookmarkService;
+  final ProgressService? progressService;
 
   @override
   State<PracticeScreen> createState() => _PracticeScreenState();
@@ -123,6 +126,14 @@ class _PracticeScreenState extends State<PracticeScreen> {
                         builder: (_) => QuizScreen(
                           words: widget.words,
                           initialDifficulty: _selectedDifficulty,
+                          onQuizCompleted: widget.progressService == null
+                              ? null
+                              : (correct, total) {
+                                  widget.progressService!.recordQuizResult(
+                                    correct: correct,
+                                    total: total,
+                                  );
+                                },
                         ),
                       ),
                     );

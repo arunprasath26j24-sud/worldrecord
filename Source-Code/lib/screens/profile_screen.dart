@@ -1,20 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/auth_session.dart';
+import '../services/progress_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/lexivo_button.dart';
 import '../widgets/lexivo_card.dart';
+import 'progress_dashboard_screen.dart';
 
 /// Profile screen displaying user account, learning summary, and session controls.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
     this.session,
+    this.progressService,
     this.onLogout,
   });
 
   final AuthSession? session;
+  final ProgressService? progressService;
   final Future<void> Function()? onLogout;
 
   String _formatDate(DateTime dt) {
@@ -103,6 +107,26 @@ class ProfileScreen extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
+                if (progressService != null) ...[
+                  ListTile(
+                    leading: const Icon(Icons.insights_rounded),
+                    title: const Text('Learning Progress'),
+                    subtitle: Text(
+                      '${progressService!.learnedWordsCount} words learned • ${progressService!.completedQuizzes} quizzes',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ProgressDashboardScreen(
+                            progressService: progressService!,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(),
+                ],
                 if (activeSession != null) ...[
                   ListTile(
                     leading: const Icon(Icons.schedule_outlined),

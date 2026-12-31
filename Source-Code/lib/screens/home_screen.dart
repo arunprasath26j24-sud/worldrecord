@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../models/vocabulary_category.dart';
 import '../services/bookmark_service.dart';
 import '../services/daily_challenge_service.dart';
+import '../services/progress_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/difficulty_level_section.dart';
 import '../widgets/lexivo_card.dart';
 import '../widgets/lexivo_logo.dart';
 import 'daily_challenge_screen.dart';
+import 'progress_dashboard_screen.dart';
 import 'vocabulary_search_screen.dart';
 
 /// Main Home dashboard with greeting, search bar, daily word, stats, and categories.
@@ -20,6 +22,7 @@ class HomeScreen extends StatefulWidget {
     this.userName,
     this.bookmarkService,
     this.challengeService,
+    this.progressService,
   });
 
   final VoidCallback onStartPractice;
@@ -27,6 +30,7 @@ class HomeScreen extends StatefulWidget {
   final String? userName;
   final BookmarkService? bookmarkService;
   final DailyChallengeService? challengeService;
+  final ProgressService? progressService;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -345,7 +349,26 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
 
           // Learning Statistics Section
-          Text('Learning Statistics', style: theme.textTheme.titleLarge),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Learning Statistics', style: theme.textTheme.titleLarge),
+              if (widget.progressService != null)
+                TextButton(
+                  key: const ValueKey('home-open-progress-button'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ProgressDashboardScreen(
+                          progressService: widget.progressService!,
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('Dashboard'),
+                ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [

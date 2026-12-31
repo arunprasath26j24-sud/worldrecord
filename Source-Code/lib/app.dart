@@ -12,6 +12,7 @@ import 'screens/splash_screen.dart';
 import 'services/auth_service.dart';
 import 'services/bookmark_service.dart';
 import 'services/daily_challenge_service.dart';
+import 'services/progress_service.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 
@@ -43,6 +44,7 @@ class _LexivoAppState extends State<LexivoApp> {
   late final bool _ownsAuthService = widget.authService == null;
   final BookmarkService _bookmarkService = BookmarkService();
   final DailyChallengeService _dailyChallengeService = DailyChallengeService();
+  final ProgressService _progressService = ProgressService();
   late _AppStage _stage = _initialStage();
   bool _onboardingCompleted = false;
   int _selectedIndex = 0;
@@ -70,6 +72,7 @@ class _LexivoAppState extends State<LexivoApp> {
     }
     _bookmarkService.dispose();
     _dailyChallengeService.dispose();
+    _progressService.dispose();
     super.dispose();
   }
 
@@ -85,6 +88,7 @@ class _LexivoAppState extends State<LexivoApp> {
     await _authService.restoreSession();
     await _bookmarkService.loadBookmarks();
     await _dailyChallengeService.load();
+    await _progressService.load();
     if (!mounted) return;
     _onboardingCompleted = completed;
   }
@@ -163,17 +167,22 @@ class _LexivoAppState extends State<LexivoApp> {
         userName: session?.name,
         bookmarkService: _bookmarkService,
         challengeService: _dailyChallengeService,
+        progressService: _progressService,
         onStartPractice: () => setState(() => _selectedIndex = 2),
         onOpenVocabulary: () => setState(() => _selectedIndex = 1),
       ),
       ExploreScreen(bookmarkService: _bookmarkService),
-      PracticeScreen(bookmarkService: _bookmarkService),
+      PracticeScreen(
+        bookmarkService: _bookmarkService,
+        progressService: _progressService,
+      ),
       SavedScreen(
         bookmarkService: _bookmarkService,
         onExplore: () => setState(() => _selectedIndex = 1),
       ),
       ProfileScreen(
         session: session,
+        progressService: _progressService,
         onLogout: _handleLogout,
       ),
     ];

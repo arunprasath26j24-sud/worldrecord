@@ -10,6 +10,7 @@ import 'package:lexivo/models/word_match_pair.dart';
 import 'package:lexivo/screens/daily_challenge_screen.dart';
 import 'package:lexivo/screens/fill_blank_screen.dart';
 import 'package:lexivo/screens/practice_screen.dart';
+import 'package:lexivo/screens/progress_dashboard_screen.dart';
 import 'package:lexivo/screens/quiz_screen.dart';
 import 'package:lexivo/screens/saved_screen.dart';
 import 'package:lexivo/screens/vocabulary_search_screen.dart';
@@ -17,6 +18,7 @@ import 'package:lexivo/screens/word_detail_screen.dart';
 import 'package:lexivo/screens/word_match_screen.dart';
 import 'package:lexivo/services/bookmark_service.dart';
 import 'package:lexivo/services/daily_challenge_service.dart';
+import 'package:lexivo/services/progress_service.dart';
 
 void main() {
   setUp(() {
@@ -469,5 +471,25 @@ void main() {
 
     expect(find.text('3 of 3 completed'), findsOneWidget);
     expect(find.text('Challenge Complete!'), findsOneWidget);
+  });
+
+  testWidgets('ProgressDashboardScreen displays learned words, quizzes, accuracy, and daily chart', (tester) async {
+    final service = ProgressService(clockDate: DateTime(2026, 12, 31));
+    addTearDown(service.dispose);
+    await service.load();
+    await service.recordWordLearned('w1');
+    await service.recordWordLearned('w2');
+    await service.recordQuizResult(correct: 4, total: 5);
+
+    await tester.pumpWidget(
+      MaterialApp(home: ProgressDashboardScreen(progressService: service)),
+    );
+
+    expect(find.text('Learning Progress'), findsOneWidget);
+    expect(find.text('Learned words'), findsOneWidget);
+    expect(find.text('Quizzes done'), findsOneWidget);
+    expect(find.text('80%'), findsOneWidget);
+    expect(find.text('Daily Activity'), findsOneWidget);
+    expect(find.text('3 this week'), findsOneWidget);
   });
 }
