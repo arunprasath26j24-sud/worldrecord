@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/lexivo_button.dart';
 import '../widgets/lexivo_card.dart';
+import '../widgets/lexivo_logo.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onStartPractice});
@@ -19,7 +20,7 @@ class HomeScreen extends StatelessWidget {
       child: ListView(
         padding: AppSpacing.screenPadding,
         children: [
-          Text('Lexivo', style: theme.textTheme.headlineMedium),
+          const LexivoBrandHeader(),
           const SizedBox(height: AppSpacing.xxs),
           Text(
             'Vocabulary & language companion',
