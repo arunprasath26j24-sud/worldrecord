@@ -14,6 +14,7 @@ import 'services/auth_service.dart';
 import 'services/bookmark_service.dart';
 import 'services/daily_challenge_service.dart';
 import 'services/history_service.dart';
+import 'services/persistence_service.dart';
 import 'services/progress_service.dart';
 import 'services/settings_service.dart';
 import 'services/storage_service.dart';
@@ -93,19 +94,20 @@ class _LexivoAppState extends State<LexivoApp> {
   }
 
   Future<void> _bootstrapSession() async {
-    final completed = widget.showOnboarding == null
-        ? await StorageService.hasCompletedOnboarding()
-        : !widget.showOnboarding!;
-    await _authService.restoreSession();
-    await _bookmarkService.loadBookmarks();
-    await _dailyChallengeService.load();
-    await _progressService.load();
-    await _historyService.load();
-    await _streakService.load();
-    await _achievementService.load();
-    await _settingsService.load();
+    final completed = await PersistenceService.loadAll(
+      settingsService: _settingsService,
+      authService: _authService,
+      bookmarkService: _bookmarkService,
+      dailyChallengeService: _dailyChallengeService,
+      progressService: _progressService,
+      historyService: _historyService,
+      streakService: _streakService,
+      achievementService: _achievementService,
+      checkOnboarding: widget.showOnboarding == null,
+    );
     if (!mounted) return;
-    _onboardingCompleted = completed;
+    _onboardingCompleted =
+        widget.showOnboarding == null ? completed : !widget.showOnboarding!;
   }
 
   void _handleSplashFinished() {

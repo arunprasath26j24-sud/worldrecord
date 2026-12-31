@@ -93,12 +93,16 @@ class ProgressService extends ChangeNotifier {
     final rawActivity = prefs.getString(_dailyActivityKey);
     _dailyActivity.clear();
     if (rawActivity != null && rawActivity.isNotEmpty) {
-      final decoded = jsonDecode(rawActivity) as Map<String, dynamic>;
-      decoded.forEach((key, value) {
-        if (value is num) {
-          _dailyActivity[key] = value.toInt();
-        }
-      });
+      try {
+        final decoded = jsonDecode(rawActivity) as Map<String, dynamic>;
+        decoded.forEach((key, value) {
+          if (value is num) {
+            _dailyActivity[key] = value.toInt();
+          }
+        });
+      } catch (_) {
+        await prefs.remove(_dailyActivityKey);
+      }
     }
 
     notifyListeners();

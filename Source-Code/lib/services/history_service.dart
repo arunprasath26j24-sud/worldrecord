@@ -28,14 +28,18 @@ class HistoryService extends ChangeNotifier {
     _items.clear();
 
     if (raw != null && raw.isNotEmpty) {
-      final decoded = jsonDecode(raw) as List<dynamic>;
-      _items.addAll(
-        decoded.map(
-          (e) => LearningHistoryItem.fromJson(
-            Map<String, Object?>.from(e as Map),
+      try {
+        final decoded = jsonDecode(raw) as List<dynamic>;
+        _items.addAll(
+          decoded.map(
+            (e) => LearningHistoryItem.fromJson(
+              Map<String, Object?>.from(e as Map),
+            ),
           ),
-        ),
-      );
+        );
+      } catch (_) {
+        await prefs.remove(_historyKey);
+      }
     }
     notifyListeners();
   }

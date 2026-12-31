@@ -27,6 +27,7 @@ import 'package:lexivo/services/achievement_service.dart';
 import 'package:lexivo/services/bookmark_service.dart';
 import 'package:lexivo/services/daily_challenge_service.dart';
 import 'package:lexivo/services/history_service.dart';
+import 'package:lexivo/services/persistence_service.dart';
 import 'package:lexivo/services/progress_service.dart';
 import 'package:lexivo/services/settings_service.dart';
 import 'package:lexivo/services/streak_service.dart';
@@ -646,5 +647,78 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('settings-sound-switch')));
     await tester.pump();
     expect(settings.soundEnabled, isFalse);
+  });
+
+  test('Local persistence retains preferences, bookmarks, history, and progress after restart', () async {
+    // First app session: write user preferences, bookmarks, history, and progress
+    final settings1 = SettingsService();
+    final bookmarks1 = BookmarkService();
+    final history1 = HistoryService();
+    final progress1 = ProgressService(clockDate: DateTime(2026, 12, 31));
+
+    await settings1.load();
+    await settings1.setThemeMode(ThemeMode.dark);
+    await settings1.setNotificationsEnabled(false);
+    await settings1.setSoundEnabled(false);
+    await settings1.setSoundVolume(0.35);
+
+    await bookmarks1.loadBookmarks();
+    await bookmarks1.save('w1');
+    await bookmarks1.save('w3');
+
+    await history1.load();
+    await history1.recordWordStudied(WordEntry.sampleLibrary.first);
+    await history1.recordActivity(
+      type: LearningHistoryType.quiz,
+      title: 'Vocabulary Quiz',
+      subtitle: '4 of 5 correct answers',
+      scoreLabel: '4/5',
+    );
+
+    await progress1.load();
+    await progress1.recordWordLearned('w1');
+    await progress1.recordQuizResult(correct: 4, total: 5);
+
+    settings1.dispose();
+    bookmarks1.dispose();
+    history1.dispose();
+    progress1.dispose();
+
+    // Simulate app restart with fresh service instances
+    final settings2 = SettingsService();
+    final bookmarks2 = BookmarkService();
+    final history2 = HistoryService();
+    final progress2 = ProgressService(clockDate: DateTime(2026, 12, 31));
+
+    addTearDown(settings2.dispose);
+    addTearDown(bookmarks2.dispose);
+    addTearDown(history2.dispose);
+    addTearDown(progress2.dispose);
+
+    await settings2.load();
+    await bookmarks2.loadBookmarks();
+    await history2.load();
+    await progress2.load();
+
+    expect(settings2.themeMode, ThemeMode.dark);
+    expect(settings2.notificationsEnabled, isFalse);
+    expect(settings2.soundEnabled, isFalse);
+    expect(settings2.soundVolume, closeTo(0.35, 0.001));
+
+    expect(bookmarks2.isBookmarked('w1'), isTrue);
+    expect(bookmarks2.isBookmarked('w3'), isTrue);
+    expect(bookmarks2.count, 2);
+
+    expect(history2.items.length, 2);
+    expect(history2.studiedWords.length, 1);
+    expect(history2.completedActivities.length, 1);
+
+    expect(progress2.learnedWordsCount, 1);
+    expect(progress2.completedQuizzes, 1);
+    expect(progress2.accuracyPercent, 80);
+    expect(progress2.todayActivityCount, 2);
+
+    // Clear helper removes all lexivo keys cleanly
+    await PersistenceService.clearAll();
   });
 }
