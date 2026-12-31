@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/auth_session.dart';
+import '../services/achievement_service.dart';
 import '../services/bookmark_service.dart';
 import '../services/history_service.dart';
 import '../services/progress_service.dart';
@@ -9,6 +10,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/lexivo_button.dart';
 import '../widgets/lexivo_card.dart';
+import 'achievements_screen.dart';
 import 'learning_history_screen.dart';
 import 'progress_dashboard_screen.dart';
 import 'streak_screen.dart';
@@ -22,6 +24,7 @@ class ProfileScreen extends StatelessWidget {
     this.historyService,
     this.bookmarkService,
     this.streakService,
+    this.achievementService,
     this.onLogout,
   });
 
@@ -30,6 +33,7 @@ class ProfileScreen extends StatelessWidget {
   final HistoryService? historyService;
   final BookmarkService? bookmarkService;
   final StreakService? streakService;
+  final AchievementService? achievementService;
   final Future<void> Function()? onLogout;
 
   String _formatDate(DateTime dt) {
@@ -118,6 +122,38 @@ class ProfileScreen extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
+                if (achievementService != null) ...[
+                  ListTile(
+                    leading: const Icon(Icons.emoji_events_outlined),
+                    title: const Text('Achievements & Rewards'),
+                    subtitle: Text(
+                      'Level ${achievementService!.level} • ${achievementService!.totalXp} XP • ${achievementService!.unlockedCount}/${achievementService!.totalCount} badges',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      final metrics = AchievementMetrics(
+                        learnedWords: progressService?.learnedWordsCount ?? 0,
+                        bookmarkedWords: bookmarkService?.count ?? 0,
+                        completedQuizzes:
+                            progressService?.completedQuizzes ?? 0,
+                        quizAccuracyPercent:
+                            progressService?.accuracyPercent ?? 0,
+                        longestStreak: streakService?.longestStreak ?? 0,
+                        completedActivities:
+                            historyService?.completedActivities.length ?? 0,
+                      );
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => AchievementsScreen(
+                            achievementService: achievementService!,
+                            metrics: metrics,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(),
+                ],
                 if (streakService != null) ...[
                   ListTile(
                     leading: const Icon(Icons.local_fire_department_outlined),

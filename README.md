@@ -4,7 +4,7 @@
 > **Platform:** Android & Web (Flutter)  
 > **Package Name:** `lexivo` (`com.example.lexivo`)  
 > **Latest Release:** `v1.0.0` (In Progress)  
-> **Status:** Streak & Achievements, Learning History, Progress Dashboard, Quiz Results, Daily Challenge, Word Matching, Fill-in-the-Blanks, Quiz, Flashcards, Saved Words, Bookmarks, Difficulty Levels, Categories, Beginner Examples, Pronunciation, Word Detail, Search, 5-Tab Nav, Home, Auth, Onboarding, Splash & Design System Complete
+> **Status:** Achievements & Rewards, Streak, Learning History, Progress Dashboard, Quiz Results, Daily Challenge, Word Matching, Fill-in-the-Blanks, Quiz, Flashcards, Saved Words, Bookmarks, Difficulty Levels, Categories, Beginner Examples, Pronunciation, Word Detail, Search, 5-Tab Nav, Home, Auth, Onboarding, Splash & Design System Complete
 
 ---
 
@@ -69,6 +69,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 - **`DailyChallengeService` & `DailyChallengeScreen`** (`lib/services/daily_challenge_service.dart`, `lib/screens/daily_challenge_screen.dart`) — Rotates 3 daily vocabulary words deterministically by date with beginner examples, usage explanations, pronunciation play/pause, bookmarks, `SharedPreferences` completion tracking, and daily streak updates. Surfaced directly on `HomeScreen`.
 - **`WordMatchRound` & `WordMatchScreen`** (`lib/models/word_match_pair.dart`, `lib/screens/word_match_screen.dart`) — Interactive two-column word-matching game launched from `PracticeScreen`: pair vocabulary words with shuffled meanings, track matched pairs and attempts, get instant match/mismatch feedback, filter by difficulty, reset, and view completion accuracy.
 - **`FillBlankQuestion` & `FillBlankScreen`** (`lib/models/fill_blank_question.dart`, `lib/screens/fill_blank_screen.dart`) — Contextual fill-in-the-blanks activity launched from `PracticeScreen` with difficulty filters, sentence cards with blank masking, optional meaning hint toggle, 4 word options, instant validation & usage explanation, live score, and completion summary with retry.
+- **`Achievement`, `AchievementService` & `AchievementsScreen`** (`lib/models/achievement.dart`, `lib/services/achievement_service.dart`, `lib/screens/achievements_screen.dart`) — Full badge and XP reward system with 8 milestone badges across **Vocabulary**, **Quiz**, **Streak**, and **Activities**, automatic unlocking, level progression (`100 XP / level`), reward labels, category filters, and `SharedPreferences` persistence. Accessible from `ProfileScreen`.
 - **`StreakService`, `StreakAchievement` & `StreakScreen`** (`lib/services/streak_service.dart`, `lib/screens/streak_screen.dart`) — Consecutive daily learning streak tracker persisted in `SharedPreferences` with a 7-day flame indicator, daily check-in button, longest/total active stats, and 5 milestone achievement badges (**First Spark**, **3-Day Starter**, **Week Warrior**, **Two-Week Pro**, **Monthly Master**). Accessible from the live streak pill on `HomeScreen` and from `ProfileScreen`.
 - **`LearningHistoryItem`, `HistoryService` & `LearningHistoryScreen`** (`lib/models/learning_history_item.dart`, `lib/services/history_service.dart`, `lib/screens/learning_history_screen.dart`) — Chronological study history persisted in `SharedPreferences` where learners can filter `All / Words / Activities`, revisit studied words in `WordDetailScreen`, view completed quiz scores, and clear history with confirmation. Accessible from `ProfileScreen`.
 - **`ProgressService` & `ProgressDashboardScreen`** (`lib/services/progress_service.dart`, `lib/screens/progress_dashboard_screen.dart`) — Tracks learned words, completed quizzes, cumulative quiz accuracy, and 7-day daily activity persisted via `SharedPreferences`. Accessible from both `HomeScreen` (**Dashboard**) and `ProfileScreen`, complete with a mastery hero card, 2×2 metric grid, 7-day bar chart, and category breakdown.
@@ -108,6 +109,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 │   │   └── images/               # Image assets
 │   ├── lib/
 │   │   ├── models/
+│   │   │   ├── achievement.dart      # Badges & XP reward catalog
 │   │   │   ├── auth_session.dart     # Active user session model
 │   │   │   ├── fill_blank_question.dart # Fill-in-the-blanks model & generator
 │   │   │   ├── learning_history_item.dart # Studied word & activity history model
@@ -118,6 +120,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 │   │   │   └── word_match_pair.dart  # Word-matching pairs & round generator
 │   │   ├── screens/
 │   │   │   ├── splash_screen.dart
+│   │   │   ├── achievements_screen.dart
 │   │   │   ├── streak_screen.dart
 │   │   │   ├── onboarding_screen.dart
 │   │   │   ├── login_screen.dart
@@ -139,6 +142,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 │   │   │   ├── vocabulary_screen.dart
 │   │   │   └── settings_screen.dart
 │   │   ├── services/
+│   │   │   ├── achievement_service.dart # Badge unlocking, XP & level system
 │   │   │   ├── auth_service.dart     # Offline-first auth & session management
 │   │   │   ├── bookmark_service.dart # Persistent favorite/bookmark state
 │   │   │   ├── daily_challenge_service.dart # Daily challenge rotation & tracking

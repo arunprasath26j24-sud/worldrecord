@@ -9,6 +9,7 @@ import 'screens/profile_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/saved_screen.dart';
 import 'screens/splash_screen.dart';
+import 'services/achievement_service.dart';
 import 'services/auth_service.dart';
 import 'services/bookmark_service.dart';
 import 'services/daily_challenge_service.dart';
@@ -49,6 +50,7 @@ class _LexivoAppState extends State<LexivoApp> {
   final ProgressService _progressService = ProgressService();
   final HistoryService _historyService = HistoryService();
   final StreakService _streakService = StreakService();
+  final AchievementService _achievementService = AchievementService();
   late _AppStage _stage = _initialStage();
   bool _onboardingCompleted = false;
   int _selectedIndex = 0;
@@ -79,6 +81,7 @@ class _LexivoAppState extends State<LexivoApp> {
     _progressService.dispose();
     _historyService.dispose();
     _streakService.dispose();
+    _achievementService.dispose();
     super.dispose();
   }
 
@@ -97,6 +100,7 @@ class _LexivoAppState extends State<LexivoApp> {
     await _progressService.load();
     await _historyService.load();
     await _streakService.load();
+    await _achievementService.load();
     if (!mounted) return;
     _onboardingCompleted = completed;
   }
@@ -196,6 +200,7 @@ class _LexivoAppState extends State<LexivoApp> {
         historyService: _historyService,
         bookmarkService: _bookmarkService,
         streakService: _streakService,
+        achievementService: _achievementService,
         onLogout: _handleLogout,
       ),
     ];

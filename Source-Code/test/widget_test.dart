@@ -8,6 +8,7 @@ import 'package:lexivo/models/learning_history_item.dart';
 import 'package:lexivo/models/quiz_question.dart';
 import 'package:lexivo/models/word_entry.dart';
 import 'package:lexivo/models/word_match_pair.dart';
+import 'package:lexivo/screens/achievements_screen.dart';
 import 'package:lexivo/screens/daily_challenge_screen.dart';
 import 'package:lexivo/screens/fill_blank_screen.dart';
 import 'package:lexivo/screens/learning_history_screen.dart';
@@ -19,6 +20,7 @@ import 'package:lexivo/screens/streak_screen.dart';
 import 'package:lexivo/screens/vocabulary_search_screen.dart';
 import 'package:lexivo/screens/word_detail_screen.dart';
 import 'package:lexivo/screens/word_match_screen.dart';
+import 'package:lexivo/services/achievement_service.dart';
 import 'package:lexivo/services/bookmark_service.dart';
 import 'package:lexivo/services/daily_challenge_service.dart';
 import 'package:lexivo/services/history_service.dart';
@@ -549,5 +551,33 @@ void main() {
 
     expect(find.text('3 Days'), findsOneWidget);
     expect(find.text('Unlocked'), findsNWidgets(2));
+  });
+
+  testWidgets('AchievementsScreen unlocks badges, calculates XP, and levels up', (tester) async {
+    final service = AchievementService();
+    addTearDown(service.dispose);
+    await service.load();
+
+    const metrics = AchievementMetrics(
+      learnedWords: 1,
+      completedQuizzes: 1,
+      longestStreak: 3,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AchievementsScreen(
+          achievementService: service,
+          metrics: metrics,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // Unlocks first_word (30) + first_quiz (40) + streak_3 (60) = 130 XP -> Level 2
+    expect(find.text('130 XP'), findsOneWidget);
+    expect(find.text('LEVEL 2'), findsOneWidget);
+    expect(find.text('3 of 8 Badges Unlocked'), findsOneWidget);
+    expect(find.text('Unlocked'), findsNWidgets(3));
   });
 }
