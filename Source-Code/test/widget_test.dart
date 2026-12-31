@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lexivo/app.dart';
 import 'package:lexivo/models/fill_blank_question.dart';
+import 'package:lexivo/models/auth_session.dart';
 import 'package:lexivo/models/learning_history_item.dart';
 import 'package:lexivo/models/quiz_question.dart';
 import 'package:lexivo/models/word_entry.dart';
@@ -13,6 +14,7 @@ import 'package:lexivo/screens/daily_challenge_screen.dart';
 import 'package:lexivo/screens/fill_blank_screen.dart';
 import 'package:lexivo/screens/learning_history_screen.dart';
 import 'package:lexivo/screens/practice_screen.dart';
+import 'package:lexivo/screens/profile_screen.dart';
 import 'package:lexivo/screens/progress_dashboard_screen.dart';
 import 'package:lexivo/screens/quiz_screen.dart';
 import 'package:lexivo/screens/saved_screen.dart';
@@ -579,5 +581,39 @@ void main() {
     expect(find.text('LEVEL 2'), findsOneWidget);
     expect(find.text('3 of 8 Badges Unlocked'), findsOneWidget);
     expect(find.text('Unlocked'), findsNWidgets(3));
+  });
+
+  testWidgets('ProfileScreen displays personal details, learning stats, and account info', (tester) async {
+    final progressService = ProgressService(clockDate: DateTime(2026, 12, 31));
+    final bookmarkService = BookmarkService();
+    addTearDown(progressService.dispose);
+    addTearDown(bookmarkService.dispose);
+    await progressService.load();
+    await progressService.recordWordLearned('w1');
+    await progressService.recordQuizResult(correct: 4, total: 5);
+    await bookmarkService.save('w1');
+
+    final session = AuthSession(
+      name: 'Alex Morgan',
+      email: 'alex@lexivo.app',
+      signedInAt: DateTime(2026, 12, 31),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProfileScreen(
+          session: session,
+          progressService: progressService,
+          bookmarkService: bookmarkService,
+        ),
+      ),
+    );
+
+    expect(find.text('Alex Morgan'), findsWidgets);
+    expect(find.text('alex@lexivo.app'), findsWidgets);
+    expect(find.text('Learning Statistics'), findsOneWidget);
+    expect(find.text('80%'), findsOneWidget);
+    expect(find.text('Account Information'), findsOneWidget);
+    expect(find.text('Active local session'), findsOneWidget);
   });
 }
