@@ -354,11 +354,16 @@ void main() {
     expect(find.text('Correct answer!'), findsOneWidget);
     expect(find.text('Score: 1'), findsOneWidget);
 
-    // Complete quiz and view summary
+    // Complete quiz and view detailed results screen
     await tester.tap(find.byKey(const ValueKey('quiz-next-button')));
     await tester.pumpAndSettle();
-    expect(find.text('Quiz Complete!'), findsOneWidget);
-    expect(find.text('1 / 2 correct (50%)'), findsOneWidget);
+    expect(find.text('Quiz Results'), findsOneWidget);
+    expect(find.text('50% Accuracy'), findsOneWidget);
+    expect(find.text('Good Effort!'), findsOneWidget);
+    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('Correct (1)'), findsOneWidget);
+    expect(find.text('Wrong (1)'), findsOneWidget);
+    expect(find.text('Answer Review'), findsOneWidget);
   });
 
   testWidgets('FillBlankScreen shows blanked sentence, hint, validates word, and completes', (tester) async {

@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/lexivo_button.dart';
 import '../widgets/lexivo_card.dart';
+import 'quiz_results_screen.dart';
 
 /// Multiple-choice vocabulary quiz with 4 options, validation, and instant feedback.
 class QuizScreen extends StatefulWidget {
@@ -37,6 +38,7 @@ class _QuizScreenState extends State<QuizScreen> {
   int _currentIndex = 0;
   int? _selectedOptionIndex;
   int _score = 0;
+  final List<QuizAnswerRecord> _answers = [];
   bool _isCompleted = false;
 
   bool get _hasAnswered => _selectedOptionIndex != null;
@@ -59,6 +61,7 @@ class _QuizScreenState extends State<QuizScreen> {
       _currentIndex = 0;
       _selectedOptionIndex = null;
       _score = 0;
+      _answers.clear();
       _isCompleted = false;
     });
   }
@@ -68,6 +71,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final question = _questions[_currentIndex];
     setState(() {
       _selectedOptionIndex = index;
+      _answers.add(QuizAnswerRecord(question: question, selectedIndex: index));
       if (question.isCorrect(index)) {
         _score++;
       }
@@ -96,6 +100,7 @@ class _QuizScreenState extends State<QuizScreen> {
       _currentIndex = 0;
       _selectedOptionIndex = null;
       _score = 0;
+      _answers.clear();
       _isCompleted = false;
     });
   }
@@ -103,6 +108,14 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    if (_isCompleted) {
+      return QuizResultsScreen(
+        answers: List.unmodifiable(_answers),
+        onRetry: _restartQuiz,
+        onDone: () => Navigator.of(context).maybePop(),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Vocabulary Quiz')),
@@ -135,8 +148,6 @@ class _QuizScreenState extends State<QuizScreen> {
               variant: LexivoCardVariant.filled,
               child: Text('Not enough words available to build a quiz.'),
             )
-          else if (_isCompleted)
-            _buildSummary(context)
           else
             _buildQuestionView(context, theme),
         ],
@@ -415,68 +426,6 @@ class _QuizScreenState extends State<QuizScreen> {
           ),
         ],
       ],
-    );
-  }
-
-  Widget _buildSummary(BuildContext context) {
-    final theme = Theme.of(context);
-    final total = _questions.length;
-    final percent = total == 0 ? 0 : ((_score / total) * 100).round();
-    final Color accent = percent >= 80
-        ? AppColors.success
-        : percent >= 50
-            ? AppColors.warning
-            : AppColors.error;
-
-    final String message = percent >= 80
-        ? 'Excellent work! You have a strong grasp of these words.'
-        : percent >= 50
-            ? 'Good progress! A quick review will lock these in.'
-            : 'Keep practicing — flashcards can help reinforce the tricky words.';
-
-    return LexivoCard(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.14),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.emoji_events_rounded, color: accent, size: 36),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text('Quiz Complete!', style: theme.textTheme.headlineSmall),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            '$_score / $total correct ($percent%)',
-            style: theme.textTheme.titleLarge?.copyWith(color: accent),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            message,
-            style: theme.textTheme.bodyMedium,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          LexivoButton(
-            key: const ValueKey('quiz-retry-button'),
-            label: 'Try again',
-            icon: Icons.replay_rounded,
-            expand: true,
-            onPressed: _restartQuiz,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          LexivoButton(
-            label: 'Back to Practice',
-            variant: LexivoButtonVariant.secondary,
-            expand: true,
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-        ],
-      ),
     );
   }
 }
