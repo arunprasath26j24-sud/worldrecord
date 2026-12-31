@@ -22,9 +22,10 @@ void main() {
     expect(find.text('Learning Statistics'), findsOneWidget);
     expect(find.text('Categories'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Words'), findsOneWidget);
+    expect(find.text('Explore'), findsOneWidget);
     expect(find.text('Practice'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
   });
 
   testWidgets('Home search filters vocabulary categories', (tester) async {
@@ -69,7 +70,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Words'), findsOneWidget);
+    expect(find.text('Explore'), findsOneWidget);
   });
 
   testWidgets('Login validates inputs, rejects bad password, and signs in', (tester) async {
@@ -116,12 +117,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Home'), findsOneWidget);
 
-    // Logout from Settings with confirmation returns to Login
-    await tester.tap(find.text('Settings'));
+    // Logout from Profile with confirmation returns to Login
+    await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('learner@lexivo.app'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('settings-logout-button')));
+    await tester.tap(find.byKey(const ValueKey('profile-logout-button')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('confirm-logout-button')));
     await tester.pumpAndSettle();

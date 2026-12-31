@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'screens/explore_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/practice_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/register_screen.dart';
-import 'screens/settings_screen.dart';
+import 'screens/saved_screen.dart';
 import 'screens/splash_screen.dart';
-import 'screens/vocabulary_screen.dart';
 import 'services/auth_service.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
@@ -155,9 +156,10 @@ class _LexivoAppState extends State<LexivoApp> {
         onStartPractice: () => setState(() => _selectedIndex = 2),
         onOpenVocabulary: () => setState(() => _selectedIndex = 1),
       ),
-      const VocabularyScreen(),
+      const ExploreScreen(),
       const PracticeScreen(),
-      SettingsScreen(
+      SavedScreen(onExplore: () => setState(() => _selectedIndex = 1)),
+      ProfileScreen(
         session: session,
         onLogout: _handleLogout,
       ),
@@ -176,9 +178,9 @@ class _LexivoAppState extends State<LexivoApp> {
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
-            label: 'Words',
+            icon: Icon(Icons.explore_outlined),
+            selectedIcon: Icon(Icons.explore),
+            label: 'Explore',
           ),
           NavigationDestination(
             icon: Icon(Icons.style_outlined),
@@ -186,9 +188,14 @@ class _LexivoAppState extends State<LexivoApp> {
             label: 'Practice',
           ),
           NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
+            icon: Icon(Icons.bookmark_border_rounded),
+            selectedIcon: Icon(Icons.bookmark_rounded),
+            label: 'Saved',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: 'Profile',
           ),
         ],
       ),
