@@ -83,4 +83,57 @@ void main() {
 
     expect(find.text('Home'), findsOneWidget);
   });
+
+  testWidgets('Registration validates name, email, password, and confirmation', (tester) async {
+    await tester.pumpWidget(
+      const LexivoApp(
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+        showRegister: true,
+      ),
+    );
+
+    expect(find.text('Create account'), findsWidgets);
+
+    // Submitting empty fields shows validation errors
+    await tester.tap(find.byKey(const ValueKey('register-submit-button')));
+    await tester.pump();
+    expect(find.text('Please enter your full name'), findsOneWidget);
+    expect(find.text('Please enter your email address'), findsOneWidget);
+    expect(find.text('Please enter a password'), findsOneWidget);
+    expect(find.text('Please confirm your password'), findsOneWidget);
+
+    // Mismatched confirm password error
+    await tester.enterText(
+      find.byKey(const ValueKey('register-name-field')),
+      'Alex Morgan',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('register-email-field')),
+      'alex@lexivo.app',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('register-password-field')),
+      'secret123',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('register-confirm-password-field')),
+      'different',
+    );
+    await tester.tap(find.byKey(const ValueKey('register-submit-button')));
+    await tester.pump();
+    expect(find.text('Passwords do not match'), findsOneWidget);
+
+    // Matching password completes registration and opens home shell
+    await tester.enterText(
+      find.byKey(const ValueKey('register-confirm-password-field')),
+      'secret123',
+    );
+    await tester.tap(find.byKey(const ValueKey('register-submit-button')));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsOneWidget);
+  });
 }

@@ -7,10 +7,12 @@ import '../widgets/lexivo_card.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
+    this.userName,
     this.userEmail,
     this.onLogout,
   });
 
+  final String? userName;
   final String? userEmail;
   final VoidCallback? onLogout;
 
@@ -26,7 +28,7 @@ class SettingsScreen extends StatelessWidget {
               padding: EdgeInsets.zero,
               child: ListTile(
                 leading: const Icon(Icons.account_circle_outlined),
-                title: const Text('Signed in'),
+                title: Text(userName?.isNotEmpty == true ? userName! : 'Signed in'),
                 subtitle: Text(userEmail!),
               ),
             ),

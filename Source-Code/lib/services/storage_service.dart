@@ -11,6 +11,7 @@ class StorageService {
   static const _wordsKey = 'lexivo_words';
   static const _onboardingKey = 'lexivo_onboarding_completed';
   static const _userEmailKey = 'lexivo_user_email';
+  static const _userNameKey = 'lexivo_user_name';
 
   static Future<List<WordEntry>> loadWords() async {
     final prefs = await SharedPreferences.getInstance();
@@ -46,13 +47,30 @@ class StorageService {
     return email;
   }
 
+  static Future<String?> getUserName() async {
+    final prefs = await SharedPreferences.getInstance();
+    final name = prefs.getString(_userNameKey);
+    if (name == null || name.isEmpty) return null;
+    return name;
+  }
+
   static Future<void> saveUserEmail(String email) async {
     final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_userEmailKey, email.trim());
+  }
+
+  static Future<void> saveUserProfile({
+    required String name,
+    required String email,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_userNameKey, name.trim());
     await prefs.setString(_userEmailKey, email.trim());
   }
 
   static Future<void> clearUserSession() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_userEmailKey);
+    await prefs.remove(_userNameKey);
   }
 }

@@ -4,13 +4,14 @@ import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/practice_screen.dart';
+import 'screens/register_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/vocabulary_screen.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 
-enum _AppStage { splash, onboarding, login, home }
+enum _AppStage { splash, onboarding, login, register, home }
 
 class LexivoApp extends StatefulWidget {
   const LexivoApp({
@@ -18,11 +19,13 @@ class LexivoApp extends StatefulWidget {
     this.showSplash = true,
     this.showOnboarding,
     this.showLogin,
+    this.showRegister = false,
   });
 
   final bool showSplash;
   final bool? showOnboarding;
   final bool? showLogin;
+  final bool showRegister;
 
   @override
   State<LexivoApp> createState() => _LexivoAppState();
@@ -32,12 +35,14 @@ class _LexivoAppState extends State<LexivoApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   late _AppStage _stage = _initialStage();
   bool _onboardingCompleted = false;
+  String? _userName;
   String? _userEmail;
   int _selectedIndex = 0;
 
   _AppStage _initialStage() {
     if (widget.showSplash) return _AppStage.splash;
     if (widget.showOnboarding ?? false) return _AppStage.onboarding;
+    if (widget.showRegister) return _AppStage.register;
     if (widget.showLogin ?? false) return _AppStage.login;
     return _AppStage.home;
   }
@@ -59,9 +64,13 @@ class _LexivoAppState extends State<LexivoApp> {
     final email = widget.showLogin == null
         ? await StorageService.getUserEmail()
         : null;
+    final name = widget.showLogin == null
+        ? await StorageService.getUserName()
+        : null;
     if (!mounted) return;
     _onboardingCompleted = completed;
     _userEmail = email;
+    _userName = name;
   }
 
   void _handleSplashFinished() {
@@ -97,12 +106,25 @@ class _LexivoAppState extends State<LexivoApp> {
     });
   }
 
+  Future<void> _handleRegisterSuccess(String name, String email) async {
+    if (widget.showLogin == null && !widget.showRegister) {
+      await StorageService.saveUserProfile(name: name, email: email);
+    }
+    if (!mounted) return;
+    setState(() {
+      _userName = name;
+      _userEmail = email;
+      _stage = _AppStage.home;
+    });
+  }
+
   Future<void> _handleLogout() async {
     if (widget.showLogin == null) {
       await StorageService.clearUserSession();
     }
     if (!mounted) return;
     setState(() {
+      _userName = null;
       _userEmail = null;
       _selectedIndex = 0;
       _stage = _AppStage.login;
@@ -115,7 +137,11 @@ class _LexivoAppState extends State<LexivoApp> {
       HomeScreen(onStartPractice: () => setState(() => _selectedIndex = 2)),
       const VocabularyScreen(),
       const PracticeScreen(),
-      SettingsScreen(userEmail: _userEmail, onLogout: _handleLogout),
+      SettingsScreen(
+        userName: _userName,
+        userEmail: _userEmail,
+        onLogout: _handleLogout,
+      ),
     ];
 
     final mainShell = Scaffold(
@@ -161,6 +187,12 @@ class _LexivoAppState extends State<LexivoApp> {
       _AppStage.login => LoginScreen(
           key: const ValueKey('lexivo-login'),
           onLoginSuccess: _handleLoginSuccess,
+          onGoToRegister: () => setState(() => _stage = _AppStage.register),
+        ),
+      _AppStage.register => RegisterScreen(
+          key: const ValueKey('lexivo-register'),
+          onRegisterSuccess: _handleRegisterSuccess,
+          onGoToLogin: () => setState(() => _stage = _AppStage.login),
         ),
       _AppStage.home => mainShell,
     };
