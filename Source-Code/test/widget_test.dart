@@ -263,11 +263,30 @@ void main() {
     expect(find.text('No saved words yet'), findsOneWidget);
 
     await bookmarkService.save('w1');
+    await bookmarkService.save('w5');
     await tester.pump();
     expect(find.text('Eloquent'), findsOneWidget);
-    expect(find.text('1 saved word'), findsOneWidget);
+    expect(find.text('Itinerary'), findsOneWidget);
+    expect(find.text('2 saved words'), findsOneWidget);
+
+    // Search within saved words
+    await tester.enterText(
+      find.byKey(const ValueKey('saved-search-field')),
+      'itinerary',
+    );
+    await tester.pump();
+    expect(find.text('Itinerary'), findsOneWidget);
+    expect(find.text('Eloquent'), findsNothing);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('saved-search-field')),
+      '',
+    );
+    await tester.pump();
 
     await tester.tap(find.byKey(const ValueKey('remove-saved-w1')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('remove-saved-w5')));
     await tester.pump();
     expect(find.text('No saved words yet'), findsOneWidget);
   });
