@@ -10,11 +10,12 @@ import '../widgets/lexivo_logo.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
-    required this.onLoginSuccess,
+    required this.onLogin,
     this.onGoToRegister,
   });
 
-  final ValueChanged<String> onLoginSuccess;
+  /// Returns an error message on failure, or `null` on success.
+  final Future<String?> Function(String email, String password) onLogin;
   final VoidCallback? onGoToRegister;
 
   @override
@@ -27,6 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isSubmitting = false;
+  String? _authError;
 
   static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -64,13 +66,21 @@ class _LoginScreenState extends State<LoginScreen> {
     if (form == null || !form.validate()) return;
 
     FocusScope.of(context).unfocus();
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _authError = null;
+    });
 
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final error = await widget.onLogin(
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
     if (!mounted) return;
 
-    setState(() => _isSubmitting = false);
-    widget.onLoginSuccess(_emailController.text.trim());
+    setState(() {
+      _isSubmitting = false;
+      _authError = error;
+    });
   }
 
   @override
@@ -110,6 +120,39 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (_authError != null) ...[
+                            Container(
+                              key: const ValueKey('login-error-banner'),
+                              padding: const EdgeInsets.all(AppSpacing.sm),
+                              decoration: BoxDecoration(
+                                color: AppColors.error.withValues(alpha: 0.10),
+                                borderRadius: AppSpacing.borderMd,
+                                border: Border.all(
+                                  color: AppColors.error.withValues(alpha: 0.35),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.error_outline_rounded,
+                                    color: AppColors.error,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: AppSpacing.xs),
+                                  Expanded(
+                                    child: Text(
+                                      _authError!,
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: AppColors.error,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                          ],
                           Text('Email', style: theme.textTheme.labelLarge),
                           const SizedBox(height: AppSpacing.xs),
                           TextFormField(
@@ -162,7 +205,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                     content: Text(
-                                      'Local demo mode: enter any valid email and 6+ character password.',
+                                      'Demo account: learner@lexivo.app / secret123',
                                     ),
                                   ),
                                 );

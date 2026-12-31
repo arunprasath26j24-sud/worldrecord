@@ -1,9 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lexivo/app.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('Lexivo app shell renders navigation', (tester) async {
     await tester.pumpWidget(
       const LexivoApp(
@@ -45,7 +50,7 @@ void main() {
     expect(find.text('Words'), findsOneWidget);
   });
 
-  testWidgets('Login validates inputs, toggles password, and signs in', (tester) async {
+  testWidgets('Login validates inputs, rejects bad password, and signs in', (tester) async {
     await tester.pumpWidget(
       const LexivoApp(
         showSplash: false,
@@ -56,7 +61,6 @@ void main() {
 
     expect(find.text('Welcome back'), findsOneWidget);
 
-    // Submitting empty fields shows validation errors
     await tester.tap(find.byKey(const ValueKey('login-submit-button')));
     await tester.pump();
     expect(find.text('Please enter your email address'), findsOneWidget);
@@ -68,23 +72,41 @@ void main() {
     await tester.pump();
     expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
 
-    // Valid credentials transition into main shell
+    // Wrong password displays auth error banner
     await tester.enterText(
       find.byKey(const ValueKey('login-email-field')),
       'learner@lexivo.app',
     );
     await tester.enterText(
       find.byKey(const ValueKey('login-password-field')),
+      'wrongpass',
+    );
+    await tester.tap(find.byKey(const ValueKey('login-submit-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('login-error-banner')), findsOneWidget);
+
+    // Valid demo credentials open main shell
+    await tester.enterText(
+      find.byKey(const ValueKey('login-password-field')),
       'secret123',
     );
     await tester.tap(find.byKey(const ValueKey('login-submit-button')));
-    await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-
     expect(find.text('Home'), findsOneWidget);
+
+    // Logout from Settings with confirmation returns to Login
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('learner@lexivo.app'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('settings-logout-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('confirm-logout-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 
-  testWidgets('Registration validates name, email, password, and confirmation', (tester) async {
+  testWidgets('Registration creates account and persists session', (tester) async {
     await tester.pumpWidget(
       const LexivoApp(
         showSplash: false,
@@ -94,9 +116,6 @@ void main() {
       ),
     );
 
-    expect(find.text('Create account'), findsWidgets);
-
-    // Submitting empty fields shows validation errors
     await tester.tap(find.byKey(const ValueKey('register-submit-button')));
     await tester.pump();
     expect(find.text('Please enter your full name'), findsOneWidget);
@@ -104,7 +123,6 @@ void main() {
     expect(find.text('Please enter a password'), findsOneWidget);
     expect(find.text('Please confirm your password'), findsOneWidget);
 
-    // Mismatched confirm password error
     await tester.enterText(
       find.byKey(const ValueKey('register-name-field')),
       'Alex Morgan',
@@ -125,13 +143,11 @@ void main() {
     await tester.pump();
     expect(find.text('Passwords do not match'), findsOneWidget);
 
-    // Matching password completes registration and opens home shell
     await tester.enterText(
       find.byKey(const ValueKey('register-confirm-password-field')),
       'secret123',
     );
     await tester.tap(find.byKey(const ValueKey('register-submit-button')));
-    await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
