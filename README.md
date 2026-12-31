@@ -4,7 +4,7 @@
 > **Platform:** Android & Web (Flutter)  
 > **Package Name:** `lexivo` (`com.example.lexivo`)  
 > **Latest Release:** `v1.0.0` (In Progress)  
-> **Status:** Progress Dashboard, Quiz Results, Daily Challenge, Word Matching, Fill-in-the-Blanks, Quiz, Flashcards, Saved Words, Bookmarks, Difficulty Levels, Categories, Beginner Examples, Pronunciation, Word Detail, Search, 5-Tab Nav, Home, Auth, Onboarding, Splash & Design System Complete
+> **Status:** Learning History, Progress Dashboard, Quiz Results, Daily Challenge, Word Matching, Fill-in-the-Blanks, Quiz, Flashcards, Saved Words, Bookmarks, Difficulty Levels, Categories, Beginner Examples, Pronunciation, Word Detail, Search, 5-Tab Nav, Home, Auth, Onboarding, Splash & Design System Complete
 
 ---
 
@@ -69,6 +69,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 - **`DailyChallengeService` & `DailyChallengeScreen`** (`lib/services/daily_challenge_service.dart`, `lib/screens/daily_challenge_screen.dart`) — Rotates 3 daily vocabulary words deterministically by date with beginner examples, usage explanations, pronunciation play/pause, bookmarks, `SharedPreferences` completion tracking, and daily streak updates. Surfaced directly on `HomeScreen`.
 - **`WordMatchRound` & `WordMatchScreen`** (`lib/models/word_match_pair.dart`, `lib/screens/word_match_screen.dart`) — Interactive two-column word-matching game launched from `PracticeScreen`: pair vocabulary words with shuffled meanings, track matched pairs and attempts, get instant match/mismatch feedback, filter by difficulty, reset, and view completion accuracy.
 - **`FillBlankQuestion` & `FillBlankScreen`** (`lib/models/fill_blank_question.dart`, `lib/screens/fill_blank_screen.dart`) — Contextual fill-in-the-blanks activity launched from `PracticeScreen` with difficulty filters, sentence cards with blank masking, optional meaning hint toggle, 4 word options, instant validation & usage explanation, live score, and completion summary with retry.
+- **`LearningHistoryItem`, `HistoryService` & `LearningHistoryScreen`** (`lib/models/learning_history_item.dart`, `lib/services/history_service.dart`, `lib/screens/learning_history_screen.dart`) — Chronological study history persisted in `SharedPreferences` where learners can filter `All / Words / Activities`, revisit studied words in `WordDetailScreen`, view completed quiz scores, and clear history with confirmation. Accessible from `ProfileScreen`.
 - **`ProgressService` & `ProgressDashboardScreen`** (`lib/services/progress_service.dart`, `lib/screens/progress_dashboard_screen.dart`) — Tracks learned words, completed quizzes, cumulative quiz accuracy, and 7-day daily activity persisted via `SharedPreferences`. Accessible from both `HomeScreen` (**Dashboard**) and `ProfileScreen`, complete with a mastery hero card, 2×2 metric grid, 7-day bar chart, and category breakdown.
 - **`QuizQuestion`, `QuizScreen` & `QuizResultsScreen`** (`lib/models/quiz_question.dart`, `lib/screens/quiz_screen.dart`, `lib/screens/quiz_results_screen.dart`) — 4-option multiple-choice vocabulary quiz launched from `PracticeScreen` with difficulty filters, live score & progress bar, instant feedback banner, and a dedicated results screen showing score, correct/wrong counts, tiered performance feedback, filterable **Answer Review** (`All / Correct / Wrong`), and retry support.
 - **`FlashcardWidget` & `PracticeScreen`** (`lib/widgets/flashcard_widget.dart`, `lib/screens/practice_screen.dart`) — Interactive 3D flip flashcards showing the word, pronunciation, category, and difficulty on the front, and meaning with beginner example & explanation on the back. Includes deck progress bar, difficulty filters, play/pause audio, bookmark toggle, **Still learning / Got it** counters, and Previous/Next navigation.
@@ -108,6 +109,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 │   │   ├── models/
 │   │   │   ├── auth_session.dart     # Active user session model
 │   │   │   ├── fill_blank_question.dart # Fill-in-the-blanks model & generator
+│   │   │   ├── learning_history_item.dart # Studied word & activity history model
 │   │   │   ├── onboarding_item.dart  # Onboarding slide model
 │   │   │   ├── quiz_question.dart    # 4-option quiz model & generator
 │   │   │   ├── vocabulary_category.dart # Dashboard category model & defaults
@@ -121,6 +123,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 │   │   │   ├── home_screen.dart
 │   │   │   ├── daily_challenge_screen.dart
 │   │   │   ├── explore_screen.dart
+│   │   │   ├── learning_history_screen.dart
 │   │   │   ├── vocabulary_search_screen.dart
 │   │   │   ├── word_detail_screen.dart
 │   │   │   ├── word_match_screen.dart
@@ -137,6 +140,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 │   │   │   ├── auth_service.dart     # Offline-first auth & session management
 │   │   │   ├── bookmark_service.dart # Persistent favorite/bookmark state
 │   │   │   ├── daily_challenge_service.dart # Daily challenge rotation & tracking
+│   │   │   ├── history_service.dart  # Persistent studied words & activity log
 │   │   │   ├── progress_service.dart # Learned words, quizzes & daily activity
 │   │   │   ├── pronunciation_service.dart # Play/pause/resume pronunciation state
 │   │   │   └── storage_service.dart  # Offline-first SharedPreferences wrapper

@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/learning_history_item.dart';
 import '../models/word_entry.dart';
 import '../services/bookmark_service.dart';
+import '../services/history_service.dart';
 import '../services/progress_service.dart';
 import '../services/pronunciation_service.dart';
 import '../theme/app_colors.dart';
@@ -20,11 +22,13 @@ class PracticeScreen extends StatefulWidget {
     this.words = WordEntry.sampleLibrary,
     this.bookmarkService,
     this.progressService,
+    this.historyService,
   });
 
   final List<WordEntry> words;
   final BookmarkService? bookmarkService;
   final ProgressService? progressService;
+  final HistoryService? historyService;
 
   @override
   State<PracticeScreen> createState() => _PracticeScreenState();
@@ -126,12 +130,20 @@ class _PracticeScreenState extends State<PracticeScreen> {
                         builder: (_) => QuizScreen(
                           words: widget.words,
                           initialDifficulty: _selectedDifficulty,
-                          onQuizCompleted: widget.progressService == null
+                          onQuizCompleted: (widget.progressService == null &&
+                                  widget.historyService == null)
                               ? null
                               : (correct, total) {
-                                  widget.progressService!.recordQuizResult(
+                                  widget.progressService?.recordQuizResult(
                                     correct: correct,
                                     total: total,
+                                  );
+                                  widget.historyService?.recordActivity(
+                                    type: LearningHistoryType.quiz,
+                                    title: 'Vocabulary Quiz',
+                                    subtitle:
+                                        '$correct of $total correct answers',
+                                    scoreLabel: '$correct/$total',
                                   );
                                 },
                         ),

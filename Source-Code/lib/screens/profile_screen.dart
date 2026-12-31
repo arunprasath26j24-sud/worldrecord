@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/auth_session.dart';
+import '../services/bookmark_service.dart';
+import '../services/history_service.dart';
 import '../services/progress_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/lexivo_button.dart';
 import '../widgets/lexivo_card.dart';
+import 'learning_history_screen.dart';
 import 'progress_dashboard_screen.dart';
 
 /// Profile screen displaying user account, learning summary, and session controls.
@@ -14,11 +17,15 @@ class ProfileScreen extends StatelessWidget {
     super.key,
     this.session,
     this.progressService,
+    this.historyService,
+    this.bookmarkService,
     this.onLogout,
   });
 
   final AuthSession? session;
   final ProgressService? progressService;
+  final HistoryService? historyService;
+  final BookmarkService? bookmarkService;
   final Future<void> Function()? onLogout;
 
   String _formatDate(DateTime dt) {
@@ -120,6 +127,27 @@ class ProfileScreen extends StatelessWidget {
                         MaterialPageRoute<void>(
                           builder: (_) => ProgressDashboardScreen(
                             progressService: progressService!,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(),
+                ],
+                if (historyService != null) ...[
+                  ListTile(
+                    leading: const Icon(Icons.history_rounded),
+                    title: const Text('Learning History'),
+                    subtitle: Text(
+                      '${historyService!.items.length} recorded items',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => LearningHistoryScreen(
+                            historyService: historyService!,
+                            bookmarkService: bookmarkService,
                           ),
                         ),
                       );

@@ -4,11 +4,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lexivo/app.dart';
 import 'package:lexivo/models/fill_blank_question.dart';
+import 'package:lexivo/models/learning_history_item.dart';
 import 'package:lexivo/models/quiz_question.dart';
 import 'package:lexivo/models/word_entry.dart';
 import 'package:lexivo/models/word_match_pair.dart';
 import 'package:lexivo/screens/daily_challenge_screen.dart';
 import 'package:lexivo/screens/fill_blank_screen.dart';
+import 'package:lexivo/screens/learning_history_screen.dart';
 import 'package:lexivo/screens/practice_screen.dart';
 import 'package:lexivo/screens/progress_dashboard_screen.dart';
 import 'package:lexivo/screens/quiz_screen.dart';
@@ -18,6 +20,7 @@ import 'package:lexivo/screens/word_detail_screen.dart';
 import 'package:lexivo/screens/word_match_screen.dart';
 import 'package:lexivo/services/bookmark_service.dart';
 import 'package:lexivo/services/daily_challenge_service.dart';
+import 'package:lexivo/services/history_service.dart';
 import 'package:lexivo/services/progress_service.dart';
 
 void main() {
@@ -491,5 +494,36 @@ void main() {
     expect(find.text('80%'), findsOneWidget);
     expect(find.text('Daily Activity'), findsOneWidget);
     expect(find.text('3 this week'), findsOneWidget);
+  });
+
+  testWidgets('LearningHistoryScreen filters studied words and completed activities', (tester) async {
+    final historyService = HistoryService();
+    addTearDown(historyService.dispose);
+    await historyService.load();
+
+    await historyService.recordWordStudied(WordEntry.sampleLibrary.first);
+    await historyService.recordActivity(
+      type: LearningHistoryType.quiz,
+      title: 'Vocabulary Quiz',
+      subtitle: '4 of 5 correct answers',
+      scoreLabel: '4/5',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: LearningHistoryScreen(historyService: historyService)),
+    );
+
+    expect(find.text('Eloquent'), findsOneWidget);
+    expect(find.text('Vocabulary Quiz'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('history-filter-words')));
+    await tester.pump();
+    expect(find.text('Eloquent'), findsOneWidget);
+    expect(find.text('Vocabulary Quiz'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('history-filter-activities')));
+    await tester.pump();
+    expect(find.text('Vocabulary Quiz'), findsOneWidget);
+    expect(find.text('Eloquent'), findsNothing);
   });
 }
