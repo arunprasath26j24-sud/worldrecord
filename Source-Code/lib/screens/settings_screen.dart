@@ -1,10 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_spacing.dart';
+import '../widgets/lexivo_button.dart';
 import '../widgets/lexivo_card.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({
+    super.key,
+    this.userEmail,
+    this.onLogout,
+  });
+
+  final String? userEmail;
+  final VoidCallback? onLogout;
 
   @override
   Widget build(BuildContext context) {
@@ -12,8 +20,19 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         padding: AppSpacing.screenPadding,
-        children: const [
-          LexivoCard(
+        children: [
+          if (userEmail != null) ...[
+            LexivoCard(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                leading: const Icon(Icons.account_circle_outlined),
+                title: const Text('Signed in'),
+                subtitle: Text(userEmail!),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          const LexivoCard(
             padding: EdgeInsets.zero,
             child: ListTile(
               leading: Icon(Icons.info_outline),
@@ -21,6 +40,16 @@ class SettingsScreen extends StatelessWidget {
               subtitle: Text('Version 1.0.0'),
             ),
           ),
+          if (onLogout != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            LexivoButton(
+              label: 'Sign out',
+              icon: Icons.logout_rounded,
+              variant: LexivoButtonVariant.secondary,
+              expand: true,
+              onPressed: onLogout,
+            ),
+          ],
         ],
       ),
     );

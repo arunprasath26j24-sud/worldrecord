@@ -1,11 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:lexivo/app.dart';
 
 void main() {
   testWidgets('Lexivo app shell renders navigation', (tester) async {
     await tester.pumpWidget(
-      const LexivoApp(showSplash: false, showOnboarding: false),
+      const LexivoApp(
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
     );
     expect(find.text('Lexivo'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
@@ -15,7 +20,9 @@ void main() {
   });
 
   testWidgets('Splash screen transitions to onboarding then home', (tester) async {
-    await tester.pumpWidget(const LexivoApp(showOnboarding: true));
+    await tester.pumpWidget(
+      const LexivoApp(showOnboarding: true, showLogin: false),
+    );
     expect(find.text('Lexivo'), findsOneWidget);
     expect(find.text('Preparing your lexicon...'), findsOneWidget);
 
@@ -36,5 +43,44 @@ void main() {
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Words'), findsOneWidget);
+  });
+
+  testWidgets('Login validates inputs, toggles password, and signs in', (tester) async {
+    await tester.pumpWidget(
+      const LexivoApp(
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: true,
+      ),
+    );
+
+    expect(find.text('Welcome back'), findsOneWidget);
+
+    // Submitting empty fields shows validation errors
+    await tester.tap(find.byKey(const ValueKey('login-submit-button')));
+    await tester.pump();
+    expect(find.text('Please enter your email address'), findsOneWidget);
+    expect(find.text('Please enter your password'), findsOneWidget);
+
+    // Toggle password visibility icon
+    expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('login-password-toggle')));
+    await tester.pump();
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+
+    // Valid credentials transition into main shell
+    await tester.enterText(
+      find.byKey(const ValueKey('login-email-field')),
+      'learner@lexivo.app',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('login-password-field')),
+      'secret123',
+    );
+    await tester.tap(find.byKey(const ValueKey('login-submit-button')));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsOneWidget);
   });
 }
