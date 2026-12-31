@@ -1,0 +1,61 @@
+
+
+[Window: Windows Default Lock Screen - at 2026-12-31T12:00:36] _
+
+[Window: WhatsApp - at 2026-12-31T12:03:02] [LCONTROL]
+
+[Window: Welcome - worldrecord - Visual Studio Code - at 2026-12-31T12:04:34] 1.create_the_basic_[LCONTROL]lexivo_flutter_project_structure_with_folders_for_screens_,_widgets,_models_[BACKSPACE],_services_and_assets_[BACKSPACE]._configue[BACKSPACE]e[BACKSPACE]re_the_main_entry_point.update_[LSHIFT]README.md
+[LCONTROL]`git_status
+git_add_[LSHIFT]Source-[LSHIFT]Code/
+git_commit_-m_[RSHIFT]'I[RSHIFT]nitialize_[RSHIFT]Lexivo_project_structure[RSHIFT]'
+git_push_origin_main
+2._create_a_modern_design_system_for_[RSHIFT]Lexivo_with_a_consistent_v[BACKSPACE]color_palette,_typography,_buttons,cards_and_spacing_[BACKSPACE]._update_readme.md
+[UP][UP][UP][UP][DOWN]
+[UP][UP][DOWN][DOWN][LEFT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][LSHIFT]Create_[RSHIFT]Lexivo_design_st[BACKSPACE]ystem
+[UP][DOWN][DOWN][UP][UP]
+3._[LSHIFT]Create_an_attractive_splash_screen_with_lexivo_branding,_logo,and_smooth_loading_animation._update_readme.md_c[BACKSPACE]with_chest_no[RSHIFT];414[BACKSPACE]3_for_all_the_upcomm[BACKSPACE]ing_prompts
+
+
+[Window: WhatsApp - at 2026-12-31T12:19:49] [LCONTROL]
+
+[Window: Welcome - worldrecord - Visual Studio Code - at 2026-12-31T12:20:06] [UP][UP][UP]
+[UP][DOWN][LEFT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][RSHIFT]'[LSHIFT]Add_splash_screen
+[UP][UP][DOWN][DOWN][UP][UP]
+4.create_onboarding_screens_explaining_lexivo_features_with_illustrations,descriptions_and_navigation_buttons._update_readme.md
+[UP][UP][UP]
+[UP][UP][UP][UP][DOWN][LEFT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]add[BACKSPACE][BACKSPACE][BACKSPACE][LSHIFT]Add_onbor[BACKSPACE]arding_screens
+[UP][UP][UP]
+5.build_a_login_screen_with_email,_password,password_visibility_and_input_validation._updarte_readme.md_note[RSHIFT];_for_every_readmefile_for_chest_no_[RSHIFT];_413[UP][UP][UP]
+[UP][UP][UP][LEFT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][LSHIFT]Build_login_screen
+[UP][UP][DOWN][DOWN][UP][UP]
+6.[LSHIFT]Build_a_registration_sce[BACKSPACE]reen_with_name,_email,password_and_confirm_password_validation_[BACKSPACE]._update_reas[BACKSPACE]dme.mf[BACKSPACE]d
+[UP][UP][UP]
+[UP][UP][UP][LEFT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][LSHIFT]Build_registration_screen
+[UP][UP][UP]
+7.implemenr[BACKSPACE]t__authenticay[BACKSPACE]tion_flow_with_login,registration,logout_and_session_management._update_readme.md
+[UP][UP][UP]
+[UP][UP][UP][LEFT][LEFT][RIGHT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][LSHIFT]Implement_authentication_flow
+[UP][UP][UP]
+``8.create_a_main_home_dashboard_with_greeting_,daily_word,_search_bar,_categories_and_learning_statistics._update_readme.md
+[UP][UP][UP]9.create_a_bottom_navigation_bar_with_home,_explore,_practice_
+[UP][UP][UP][LEFT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][RSHIFT]'[RSHIFT]Build_home_dashboard
+[UP][UP][UP]
+,saved_and_profile_sections._i[BACKSPACE]update_[LSHIFT]REadme.md
+[UP][UP][UP]10.[LSHIFT]Create_a_vocabulary_search_screen_with_instant_search,_suggestions_and_matching_word_results._update_readme.md_
+[UP][UP][UP][LEFT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][LSHIFT]Add_bottom_navigation
+[UP][UP][UP]
+[UP][UP][UP]11.create__[BACKSPACE]a_deatiled[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]tailed_vocabulary_screen_showing_word_meaning,_pronunciation,_part_od[BACKSPACE]f_speech_and_difficulty_level_.update_the_readme.md_and_tell_me_wheter_in_all_readme_you_are_giving_chest_no_or_not
+
+
+[Window: Windows Default Lock Screen - at 2026-12-31T12:50:27] _
+
+[Window: Welcome - worldrecord - Visual Studio Code - at 2026-12-31T12:52:59] 
+[UP][UP][UP][LEFT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]12[LSHIFT]Add_word_details
+[UP][UP][UP]
+[UP][UP][UP].[LSHIFT]Add_pronunciation_audio_playback_for_vocabulary_words_with_play_and_pause_controls._update_readme.md
+13.[LSHIFT]Add_simple_example_sentences_for_vocabulary_words_with_explanation_to_help_begginers_understand_usage.update_readme.md
+[UP][UP][UP][LEFT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][LSHIFT]Add_word_pronunciation
+[UP][UP][UP]
+[UP][UP][UP]14.create_vocabulary_categories_such_as_daily_life_[BACKSPACE],_explanation,_business,technology_and_communication._update_readme.md[UP][UP][DOWN][DOWN]
+[UP][DOWN][LEFT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][LSHIFT]Add_vocabulary_examples
+[UP][UP][UP]

@@ -1,40 +1,75 @@
-# <App Name>
+# Lexivo
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
+> **Chest No:** `413`  
+> **Platform:** Android & Web (Flutter)  
+> **Package Name:** `lexivo` (`com.example.lexivo`)  
+> **Latest Release:** `v1.0.0` (In Progress)  
+> **Status:** Vocabulary Categories, Beginner Examples, Pronunciation, Word Detail, Search, 5-Tab Nav, Home, Auth, Onboarding, Splash & Design System Complete
 
 ---
 
 ## Description
 
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
+**Lexivo** is a Flutter vocabulary and language learning application designed with a clean, offline-first architecture and a cohesive Material 3 design system (light and dark themes).
 
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
+This milestone establishes the core project structure inside `Source-Code/` (`screens`, `widgets`, `models`, `services`, `theme`, and `assets`) together with a complete design system covering color tokens, typography, spacing, radii, reusable buttons, and cards.
 
 ---
 
-## Outcome
+## Design System
 
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
+All design tokens live in `Source-Code/lib/theme/` and reusable components live in `Source-Code/lib/widgets/`.
 
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
+### Color Palette (`app_colors.dart`)
+
+| Token | Hex | Role |
+|---|---|---|
+| `AppColors.primary` | `#4F46E5` | Brand indigo (primary actions & highlights) |
+| `AppColors.secondary` | `#0D9488` | Teal accent |
+| `AppColors.tertiary` | `#7C3AED` | Violet accent & hero gradient end |
+| `AppColors.success` | `#16A34A` | Positive feedback |
+| `AppColors.warning` | `#D97706` | Caution states |
+| `AppColors.error` | `#DC2626` | Errors & destructive actions |
+| `AppColors.info` | `#2563EB` | Informational cues |
+| `AppColors.lightBackground` / `darkBackground` | `#F6F7FB` / `#0F111A` | Scaffold backgrounds |
+| `AppColors.lightSurface` / `darkSurface` | `#FFFFFF` / `#171A26` | Cards & navigation bar |
+| `AppColors.lightBorder` / `darkBorder` | `#E2E6F0` / `#2E3349` | Hairline borders & dividers |
+
+### Typography (`app_typography.dart`)
+
+| Style | Size | Weight | Usage |
+|---|---|---|---|
+| `displaySmall` | 36 | w800 | Hero metrics |
+| `headlineMedium` | 28 | w800 | Screen titles |
+| `headlineSmall` | 24 | w700 | Feature headings & stat values |
+| `titleLarge` | 20 | w700 | App bar titles |
+| `titleMedium` / `titleSmall` | 16 / 14 | w600 | Card headings & subtitles |
+| `bodyLarge` / `bodyMedium` / `bodySmall` | 16 / 14 / 12 | w400 | Reading text & captions |
+| `labelLarge` / `labelMedium` / `labelSmall` | 14 / 12 / 11 | w600–w700 | Buttons, chips, nav labels |
+
+### Spacing & Radii (`app_spacing.dart`)
+
+- **4 px base grid:** `xxs` (4), `xs` (8), `sm` (12), `md` (16), `lg` (20), `xl` (24), `xxl` (32), `xxxl` (48)
+- **Presets:** `screenPadding`, `cardPadding`, `cardPaddingCompact`, `buttonPadding`
+- **Corner radii:** `radiusSm` (8), `radiusMd` (12), `radiusLg` (16), `radiusXl` (24), `radiusPill` (999)
+
+### Reusable Components
+
+- **`LexivoLogo` / `LexivoBrandHeader`** (`lib/widgets/lexivo_logo.dart`) — Custom-painted geometric open-book logo mark with optional horizontal wordmark.
+- **`SplashScreen`** (`lib/screens/splash_screen.dart`) — Branded splash screen featuring the Lexivo logo, fade/scale entrance, animated loading bar, and smooth fade transition into onboarding or the main app shell.
+- **`OnboardingScreen`** (`lib/screens/onboarding_screen.dart`) — Three-page swipeable onboarding flow with custom vector illustrations (`OnboardingIllustration`), descriptions, animated dot indicators, Skip/Back/Next/Get Started controls, and `SharedPreferences` persistence.
+- **`AuthService` & `AuthSession`** (`lib/services/auth_service.dart`, `lib/models/auth_session.dart`) — Offline-first authentication and session management backed by `SharedPreferences`: supports `restoreSession()`, `register()`, `login()`, `logout()`, duplicate-email checks, hashed local passwords, and a seeded demo account (`learner@lexivo.app` / `secret123`).
+- **`LoginScreen`** (`lib/screens/login_screen.dart`) — Email and password sign-in screen with real-time input validation, password visibility toggle, inline auth error banner, loading state, and link to registration.
+- **`RegisterScreen`** (`lib/screens/register_screen.dart`) — Account creation screen with full name, email, password, and confirm-password validation, visibility toggles for both password fields, inline duplicate-email error banner, and loading state.
+- **`SettingsScreen`** (`lib/screens/settings_screen.dart`) — Displays active session details (name, email, signed-in date) and provides a **Sign out** confirmation dialog.
+- **`HomeScreen`** (`lib/screens/home_screen.dart`) — Main dashboard with time-based personalized greeting and streak badge, live search bar, featured **Daily Word** hero card (pronunciation, definition, example, favorite toggle), **Learning Statistics** summary grid, and interactive **Categories** grid backed by `VocabularyCategory` (**Daily Life**, **Explanation**, **Business**, **Technology**, and **Communication**). Tapping any category opens `VocabularySearchScreen` filtered to that topic.
+- **5-Tab Bottom Navigation (`LexivoApp`):** **Home**, **Explore** (`ExploreScreen`), **Practice** (`PracticeScreen`), **Saved** (`SavedScreen`), and **Profile** (`ProfileScreen` with active session info and sign-out confirmation).
+- **`VocabularySearchScreen`** (`lib/screens/vocabulary_search_screen.dart`) — Instant search across terms, definitions, categories, parts of speech, and synonyms with clickable suggestion chips, live autocomplete, bookmark toggles, and navigation to `WordDetailScreen`.
+- **`WordDetailScreen`** (`lib/screens/word_detail_screen.dart`) — Detailed vocabulary view featuring the word hero card, phonetic pronunciation with `PronunciationControl`, part of speech, color-coded difficulty level (`Beginner` / `Intermediate` / `Advanced`), meaning, numbered beginner-friendly **Simple Examples & Usage** cards (`ExampleSentence`), synonyms, bookmark toggle, and practice button.
+- **`PronunciationService` & `PronunciationControl`** (`lib/services/pronunciation_service.dart`, `lib/widgets/pronunciation_control.dart`) — Manages pronunciation playback with play, pause, resume, and stop controls plus a live progress indicator across `WordDetailScreen` and `VocabularySearchScreen`. *(Uses local timed playback ready to swap with a TTS/audio backend such as `flutter_tts` or `audioplayers`.)*
+- **`LexivoButton`** (`lib/widgets/lexivo_button.dart`) — Supports `primary`, `tonal`, `secondary`, and `ghost` variants with optional icon, loading indicator, and `expand` mode.
+- **`LexivoCard`** (`lib/widgets/lexivo_card.dart`) — Supports `surface`, `filled`, and `hero` (gradient) variants with consistent borders, radii, padding, and optional `onTap`.
+- **`EmptyStateCard`** (`lib/widgets/empty_state_card.dart`) — Standard empty-state panel built on `LexivoCard`.
 
 ---
 
@@ -43,57 +78,10 @@
 | Category | Technology / Tool |
 |---|---|
 | **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
+| **UI & Design** | Material 3 (`material_ui`, light/dark themes) |
+| **Local Storage** | `shared_preferences` (configured via `StorageService`) |
 | **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
-
----
-
-## Key Features
-
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
-
----
-
-## Screenshots
-
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
-
----
-
-## Latest Release & APK
-
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
+| **Version Control** | Git, GitHub |
 
 ---
 
@@ -101,37 +89,76 @@ To set a custom Android app icon:
 
 ```text
 .
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
+├── Source-Code/
+│   ├── android/                  # Android platform project (com.example.lexivo)
+│   ├── web/                      # Web platform project
+│   ├── assets/
+│   │   ├── data/                 # Bundled seed data files
+│   │   ├── icons/                # App UI icons
+│   │   └── images/               # Image assets
+│   ├── lib/
+│   │   ├── models/
+│   │   │   ├── auth_session.dart     # Active user session model
+│   │   │   ├── onboarding_item.dart  # Onboarding slide model
+│   │   │   ├── vocabulary_category.dart # Dashboard category model & defaults
+│   │   │   └── word_entry.dart       # Vocabulary entry model with JSON serialization
+│   │   ├── screens/
+│   │   │   ├── splash_screen.dart
+│   │   │   ├── onboarding_screen.dart
+│   │   │   ├── login_screen.dart
+│   │   │   ├── register_screen.dart
+│   │   │   ├── home_screen.dart
+│   │   │   ├── explore_screen.dart
+│   │   │   ├── vocabulary_search_screen.dart
+│   │   │   ├── word_detail_screen.dart
+│   │   │   ├── practice_screen.dart
+│   │   │   ├── saved_screen.dart
+│   │   │   ├── profile_screen.dart
+│   │   │   ├── vocabulary_screen.dart
+│   │   │   └── settings_screen.dart
+│   │   ├── services/
+│   │   │   ├── auth_service.dart     # Offline-first auth & session management
+│   │   │   ├── pronunciation_service.dart # Play/pause/resume pronunciation state
+│   │   │   └── storage_service.dart  # Offline-first SharedPreferences wrapper
+│   │   ├── theme/
+│   │   │   ├── app_colors.dart   # Brand, semantic, and neutral color tokens
+│   │   │   ├── app_spacing.dart  # 4 px spacing grid & radius tokens
+│   │   │   ├── app_typography.dart # Material 3 typography scale
+│   │   │   └── app_theme.dart    # Light & dark ThemeData configuration
+│   │   ├── widgets/
+│   │   │   ├── empty_state_card.dart # Reusable empty-state card widget
+│   │   │   ├── lexivo_button.dart    # Standard button variants
+│   │   │   ├── lexivo_card.dart      # Standard card variants
+│   │   │   ├── lexivo_logo.dart      # Branded geometric logo & header
+│   │   │   ├── onboarding_illustration.dart # Feature illustrations for onboarding
+│   │   │   └── pronunciation_control.dart # Play/pause pronunciation bar
+│   │   ├── app.dart              # Root LexivoApp widget & bottom navigation
+│   │   └── main.dart             # Main application entry point
+│   ├── test/
+│   │   └── widget_test.dart      # App shell widget test
+│   └── pubspec.yaml              # Package metadata, dependencies, and asset paths
+├── apk/                          # Compiled release APK/AAB output directory
 ├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
+│   └── screenshots/              # Development screenshots
+├── CHANGELOG.md                  # Progression log & release history
+└── README.md                     # Project overview & setup guide
 ```
 
 ---
 
-## Getting Started (How to Run)
+## Getting Started
 
 ### Prerequisites
-- Flutter SDK (latest stable)
+- Flutter SDK (with Dart SDK `^3.14.3`)
 - Android Studio / Android SDK & JDK (for Android builds)
 - Git
 
 ### Run Locally
 ```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
-
-# 2. Install Flutter dependencies
 cd Source-Code
 flutter pub get
-
-# 3. Run the app
-flutter run
+flutter run -d chrome --web-port=8080   # Web preview
+flutter run                              # Android device / emulator
 ```
 
 ### Build Release APK
@@ -139,29 +166,19 @@ flutter run
 cd Source-Code
 flutter build apk --release
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
 
 ---
 
 ## Testing & Verification
 
-| Check | Command | Result |
+| Check | Command | Status |
 |---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
-
----
-
-## Limitations & Future Scope
-
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
+| Static Analysis | `flutter analyze` | Pending (run locally in `Source-Code/`) |
+| Widget Tests | `flutter test` | Pending (run locally in `Source-Code/`) |
+| Release Build | `flutter build apk --release` | Pending |
 
 ---
 
 ## Changelog
 
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+Every milestone is tracked in [CHANGELOG.md](CHANGELOG.md).

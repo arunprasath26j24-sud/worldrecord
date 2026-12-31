@@ -94,10 +94,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 child: LexivoCard(
                   padding: AppSpacing.cardPaddingCompact,
                   onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          '${category.title}: ${category.wordCount} words available',
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => VocabularySearchScreen(
+                          initialQuery: category.title,
                         ),
                       ),
                     );

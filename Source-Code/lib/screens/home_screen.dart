@@ -336,7 +336,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 final category = categories[index];
                 return _CategoryCard(
                   category: category,
-                  onTap: widget.onOpenVocabulary,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => VocabularySearchScreen(
+                          initialQuery: category.title,
+                        ),
+                      ),
+                    );
+                  },
                 );
               },
             ),

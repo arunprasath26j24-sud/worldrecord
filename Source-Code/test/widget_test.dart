@@ -43,10 +43,10 @@ void main() {
     expect(find.text('Business'), findsOneWidget);
     await tester.enterText(
       find.byKey(const ValueKey('home-search-field')),
-      'travel',
+      'communication',
     );
     await tester.pump();
-    expect(find.text('Travel'), findsOneWidget);
+    expect(find.text('Communication'), findsOneWidget);
     expect(find.text('Business'), findsNothing);
   });
 
