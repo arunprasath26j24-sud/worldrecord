@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/word_entry.dart';
+import '../services/pronunciation_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/lexivo_button.dart';
 import '../widgets/lexivo_card.dart';
+import '../widgets/pronunciation_control.dart';
 
 /// Detailed vocabulary view showing meaning, pronunciation, part of speech, and difficulty.
 class WordDetailScreen extends StatefulWidget {
@@ -14,12 +16,14 @@ class WordDetailScreen extends StatefulWidget {
     this.isFavorite = false,
     this.onToggleFavorite,
     this.onPractice,
+    this.pronunciationService,
   });
 
   final WordEntry word;
   final bool isFavorite;
   final ValueChanged<bool>? onToggleFavorite;
   final VoidCallback? onPractice;
+  final PronunciationService? pronunciationService;
 
   @override
   State<WordDetailScreen> createState() => _WordDetailScreenState();
@@ -27,6 +31,17 @@ class WordDetailScreen extends StatefulWidget {
 
 class _WordDetailScreenState extends State<WordDetailScreen> {
   late bool _isFavorite = widget.isFavorite;
+  late final PronunciationService _pronunciationService =
+      widget.pronunciationService ?? PronunciationService();
+  late final bool _ownsPronunciationService = widget.pronunciationService == null;
+
+  @override
+  void dispose() {
+    if (_ownsPronunciationService) {
+      _pronunciationService.dispose();
+    }
+    super.dispose();
+  }
 
   Color _difficultyColor(WordDifficulty difficulty) {
     return switch (difficulty) {
@@ -47,18 +62,6 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
   void _toggleFavorite() {
     setState(() => _isFavorite = !_isFavorite);
     widget.onToggleFavorite?.call(_isFavorite);
-  }
-
-  void _playPronunciation() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          widget.word.phonetic.isNotEmpty
-              ? 'Pronunciation: ${widget.word.term} ${widget.word.phonetic}'
-              : 'Pronunciation: ${widget.word.term}',
-        ),
-      ),
-    );
   }
 
   @override
@@ -118,30 +121,20 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                   style: theme.textTheme.displaySmall?.copyWith(color: Colors.white),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        word.phonetic.isNotEmpty
-                            ? word.phonetic
-                            : 'Pronunciation unavailable',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.88),
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ),
-                    FilledButton.tonalIcon(
-                      key: const ValueKey('word-detail-pronounce-button'),
-                      onPressed: _playPronunciation,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white.withValues(alpha: 0.2),
-                        foregroundColor: Colors.white,
-                      ),
-                      icon: const Icon(Icons.volume_up_rounded, size: 18),
-                      label: const Text('Listen'),
-                    ),
-                  ],
+                Text(
+                  word.phonetic.isNotEmpty
+                      ? word.phonetic
+                      : 'Pronunciation unavailable',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.88),
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                PronunciationControl(
+                  word: word,
+                  service: _pronunciationService,
+                  onHeroBackground: true,
                 ),
               ],
             ),

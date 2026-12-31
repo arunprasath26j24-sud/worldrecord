@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/word_entry.dart';
+import '../services/pronunciation_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/empty_state_card.dart';
@@ -30,6 +31,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
   );
   late String _query = widget.initialQuery;
   final Set<String> _localFavorites = {};
+  final PronunciationService _pronunciationService = PronunciationService();
 
   static const List<String> _popularSuggestions = [
     'Eloquent',
@@ -42,6 +44,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
 
   @override
   void dispose() {
+    _pronunciationService.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -105,6 +108,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
         builder: (_) => WordDetailScreen(
           word: word,
           isFavorite: _isFavorite(word),
+          pronunciationService: _pronunciationService,
           onToggleFavorite: (_) => _toggleFavorite(word),
         ),
       ),
@@ -227,6 +231,27 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
                                 color: AppColors.secondary,
                               ),
                             ),
+                          ),
+                          ListenableBuilder(
+                            listenable: _pronunciationService,
+                            builder: (context, _) {
+                              final isPlaying =
+                                  _pronunciationService.isPlayingWord(word.id);
+                              return IconButton(
+                                tooltip: isPlaying
+                                    ? 'Pause pronunciation'
+                                    : 'Play pronunciation',
+                                visualDensity: VisualDensity.compact,
+                                onPressed: () =>
+                                    _pronunciationService.toggle(word),
+                                icon: Icon(
+                                  isPlaying
+                                      ? Icons.pause_circle_outline_rounded
+                                      : Icons.play_circle_outline_rounded,
+                                  color: isPlaying ? AppColors.primary : null,
+                                ),
+                              );
+                            },
                           ),
                           IconButton(
                             tooltip: favorite ? 'Remove bookmark' : 'Save word',

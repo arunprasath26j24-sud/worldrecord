@@ -214,5 +214,19 @@ void main() {
     expect(find.text('Adjective'), findsOneWidget);
     expect(find.text('Advanced'), findsOneWidget);
     expect(find.text(word.definition), findsOneWidget);
+
+    // Play, pause, resume, and stop pronunciation controls
+    expect(find.text('Tap play to hear pronunciation'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pronunciation-play-pause-button')));
+    await tester.pump();
+    expect(find.text('Playing pronunciation...'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('pronunciation-play-pause-button')));
+    await tester.pump();
+    expect(find.text('Paused'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('pronunciation-stop-button')));
+    await tester.pump();
+    expect(find.text('Tap play to hear pronunciation'), findsOneWidget);
   });
 }
