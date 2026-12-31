@@ -246,36 +246,76 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
             ),
           ),
 
-          // Example Card
-          if (word.example.isNotEmpty) ...[
+          // Beginner Examples & Usage Explanations
+          if (word.displayExamples.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
-            LexivoCard(
-              variant: LexivoCardVariant.filled,
-              padding: AppSpacing.cardPadding,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+            Row(
+              children: [
+                const Icon(
+                  Icons.lightbulb_outline_rounded,
+                  size: 18,
+                  color: AppColors.secondary,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Text('Simple Examples & Usage', style: theme.textTheme.titleMedium),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            ...word.displayExamples.asMap().entries.map((entry) {
+              final index = entry.key + 1;
+              final item = entry.value;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: LexivoCard(
+                  variant: LexivoCardVariant.filled,
+                  padding: AppSpacing.cardPaddingCompact,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.format_quote_rounded,
-                        size: 18,
-                        color: AppColors.secondary,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 24,
+                            height: 24,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: AppColors.secondary.withValues(alpha: 0.14),
+                              borderRadius: AppSpacing.borderPill,
+                            ),
+                            child: Text(
+                              '$index',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: AppColors.secondary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              '"${item.sentence}"',
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text('Example sentence', style: theme.textTheme.titleMedium),
+                      const SizedBox(height: AppSpacing.xs),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 32),
+                        child: Text(
+                          'Usage: ${item.explanation}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            height: 1.45,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    '"${word.example}"',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                ),
+              );
+            }),
           ],
 
           // Synonyms Section

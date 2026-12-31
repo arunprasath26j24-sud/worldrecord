@@ -214,6 +214,11 @@ void main() {
     expect(find.text('Adjective'), findsOneWidget);
     expect(find.text('Advanced'), findsOneWidget);
     expect(find.text(word.definition), findsOneWidget);
+    expect(find.text('Simple Examples & Usage'), findsOneWidget);
+    expect(
+      find.text('Usage: ${word.displayExamples.first.explanation}'),
+      findsOneWidget,
+    );
 
     // Play, pause, resume, and stop pronunciation controls
     expect(find.text('Tap play to hear pronunciation'), findsOneWidget);

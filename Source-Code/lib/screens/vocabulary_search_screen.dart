@@ -278,6 +278,17 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
                         word.definition,
                         style: theme.textTheme.bodyMedium,
                       ),
+                      if (word.displayExamples.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.xxs + 2),
+                        Text(
+                          'e.g. "${word.displayExamples.first.sentence}"',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontStyle: FontStyle.italic,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                       if (word.synonyms.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.xs),
                         Text(
