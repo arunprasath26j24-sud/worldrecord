@@ -4,7 +4,7 @@
 > **Platform:** Android & Web (Flutter)  
 > **Package Name:** `lexivo` (`com.example.lexivo`)  
 > **Latest Release:** `v1.0.0` (In Progress)  
-> **Status:** User Profile, Achievements & Rewards, Streak, Learning History, Progress Dashboard, Quiz Results, Daily Challenge, Word Matching, Fill-in-the-Blanks, Quiz, Flashcards, Saved Words, Bookmarks, Difficulty Levels, Categories, Beginner Examples, Pronunciation, Word Detail, Search, 5-Tab Nav, Home, Auth, Onboarding, Splash & Design System Complete
+> **Status:** Settings, User Profile, Achievements & Rewards, Streak, Learning History, Progress Dashboard, Quiz Results, Daily Challenge, Word Matching, Fill-in-the-Blanks, Quiz, Flashcards, Saved Words, Bookmarks, Difficulty Levels, Categories, Beginner Examples, Pronunciation, Word Detail, Search, 5-Tab Nav, Home, Auth, Onboarding, Splash & Design System Complete
 
 ---
 
@@ -69,6 +69,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 - **`DailyChallengeService` & `DailyChallengeScreen`** (`lib/services/daily_challenge_service.dart`, `lib/screens/daily_challenge_screen.dart`) — Rotates 3 daily vocabulary words deterministically by date with beginner examples, usage explanations, pronunciation play/pause, bookmarks, `SharedPreferences` completion tracking, and daily streak updates. Surfaced directly on `HomeScreen`.
 - **`WordMatchRound` & `WordMatchScreen`** (`lib/models/word_match_pair.dart`, `lib/screens/word_match_screen.dart`) — Interactive two-column word-matching game launched from `PracticeScreen`: pair vocabulary words with shuffled meanings, track matched pairs and attempts, get instant match/mismatch feedback, filter by difficulty, reset, and view completion accuracy.
 - **`FillBlankQuestion` & `FillBlankScreen`** (`lib/models/fill_blank_question.dart`, `lib/screens/fill_blank_screen.dart`) — Contextual fill-in-the-blanks activity launched from `PracticeScreen` with difficulty filters, sentence cards with blank masking, optional meaning hint toggle, 4 word options, instant validation & usage explanation, live score, and completion summary with retry.
+- **`SettingsService` & `SettingsScreen`** (`lib/services/settings_service.dart`, `lib/screens/settings_screen.dart`) — Persistent app preferences backed by `SharedPreferences`: live **Light / Dark / System** theme switcher (`SegmentedButton`), **Daily reminders** notification toggle, **Pronunciation & effects** sound toggle, and volume slider. Accessible from the `ProfileScreen` AppBar.
 - **`ProfileScreen`** (`lib/screens/profile_screen.dart`) — Full user profile displaying a hero personal details card (avatar initials, editable name & bio, level/streak chips), 2×2 **Learning Statistics** grid (words learned, quizzes done, accuracy, saved words), shortcuts to Achievements, Streak, Progress Dashboard, and Learning History, plus an **Account Information** section and sign-out confirmation.
 - **`Achievement`, `AchievementService` & `AchievementsScreen`** (`lib/models/achievement.dart`, `lib/services/achievement_service.dart`, `lib/screens/achievements_screen.dart`) — Full badge and XP reward system with 8 milestone badges across **Vocabulary**, **Quiz**, **Streak**, and **Activities**, automatic unlocking, level progression (`100 XP / level`), reward labels, category filters, and `SharedPreferences` persistence. Accessible from `ProfileScreen`.
 - **`StreakService`, `StreakAchievement` & `StreakScreen`** (`lib/services/streak_service.dart`, `lib/screens/streak_screen.dart`) — Consecutive daily learning streak tracker persisted in `SharedPreferences` with a 7-day flame indicator, daily check-in button, longest/total active stats, and 5 milestone achievement badges (**First Spark**, **3-Day Starter**, **Week Warrior**, **Two-Week Pro**, **Monthly Master**). Accessible from the live streak pill on `HomeScreen` and from `ProfileScreen`.
@@ -150,6 +151,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 │   │   │   ├── history_service.dart  # Persistent studied words & activity log
 │   │   │   ├── progress_service.dart # Learned words, quizzes & daily activity
 │   │   │   ├── pronunciation_service.dart # Play/pause/resume pronunciation state
+│   │   │   ├── settings_service.dart # Theme, notification & sound prefs
 │   │   │   ├── storage_service.dart  # Offline-first SharedPreferences wrapper
 │   │   │   └── streak_service.dart   # Daily streak & milestone achievements
 │   │   ├── theme/

@@ -18,6 +18,7 @@ import 'package:lexivo/screens/profile_screen.dart';
 import 'package:lexivo/screens/progress_dashboard_screen.dart';
 import 'package:lexivo/screens/quiz_screen.dart';
 import 'package:lexivo/screens/saved_screen.dart';
+import 'package:lexivo/screens/settings_screen.dart';
 import 'package:lexivo/screens/streak_screen.dart';
 import 'package:lexivo/screens/vocabulary_search_screen.dart';
 import 'package:lexivo/screens/word_detail_screen.dart';
@@ -27,6 +28,7 @@ import 'package:lexivo/services/bookmark_service.dart';
 import 'package:lexivo/services/daily_challenge_service.dart';
 import 'package:lexivo/services/history_service.dart';
 import 'package:lexivo/services/progress_service.dart';
+import 'package:lexivo/services/settings_service.dart';
 import 'package:lexivo/services/streak_service.dart';
 
 void main() {
@@ -615,5 +617,34 @@ void main() {
     expect(find.text('80%'), findsOneWidget);
     expect(find.text('Account Information'), findsOneWidget);
     expect(find.text('Active local session'), findsOneWidget);
+  });
+
+  testWidgets('SettingsScreen updates theme mode, notifications, and sound preferences', (tester) async {
+    final settings = SettingsService();
+    addTearDown(settings.dispose);
+    await settings.load();
+
+    await tester.pumpWidget(
+      MaterialApp(home: SettingsScreen(settingsService: settings)),
+    );
+
+    expect(settings.themeMode, ThemeMode.system);
+    await tester.tap(find.text('Dark'));
+    await tester.pump();
+    expect(settings.themeMode, ThemeMode.dark);
+
+    await tester.tap(find.text('Light'));
+    await tester.pump();
+    expect(settings.themeMode, ThemeMode.light);
+
+    expect(settings.notificationsEnabled, isTrue);
+    await tester.tap(find.byKey(const ValueKey('settings-notifications-switch')));
+    await tester.pump();
+    expect(settings.notificationsEnabled, isFalse);
+
+    expect(settings.soundEnabled, isTrue);
+    await tester.tap(find.byKey(const ValueKey('settings-sound-switch')));
+    await tester.pump();
+    expect(settings.soundEnabled, isFalse);
   });
 }

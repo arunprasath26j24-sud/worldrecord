@@ -5,6 +5,7 @@ import '../services/achievement_service.dart';
 import '../services/bookmark_service.dart';
 import '../services/history_service.dart';
 import '../services/progress_service.dart';
+import '../services/settings_service.dart';
 import '../services/streak_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -13,6 +14,7 @@ import '../widgets/lexivo_card.dart';
 import 'achievements_screen.dart';
 import 'learning_history_screen.dart';
 import 'progress_dashboard_screen.dart';
+import 'settings_screen.dart';
 import 'streak_screen.dart';
 
 /// User profile screen showing personal details, learning statistics, and account info.
@@ -25,6 +27,7 @@ class ProfileScreen extends StatefulWidget {
     this.bookmarkService,
     this.streakService,
     this.achievementService,
+    this.settingsService,
     this.onLogout,
   });
 
@@ -34,6 +37,7 @@ class ProfileScreen extends StatefulWidget {
   final BookmarkService? bookmarkService;
   final StreakService? streakService;
   final AchievementService? achievementService;
+  final SettingsService? settingsService;
   final Future<void> Function()? onLogout;
 
   @override
@@ -159,6 +163,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
       appBar: AppBar(
         title: const Text('Profile'),
         actions: [
+          if (widget.settingsService != null)
+            IconButton(
+              key: const ValueKey('profile-settings-button'),
+              tooltip: 'Settings',
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SettingsScreen(
+                      settingsService: widget.settingsService!,
+                      userName: displayName,
+                      userEmail: activeSession?.email,
+                      onLogout: widget.onLogout == null
+                          ? null
+                          : () {
+                              Navigator.of(context).pop();
+                              widget.onLogout!();
+                            },
+                    ),
+                  ),
+                );
+              },
+            ),
           IconButton(
             key: const ValueKey('profile-edit-button'),
             tooltip: 'Edit profile',

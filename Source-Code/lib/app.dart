@@ -15,6 +15,7 @@ import 'services/bookmark_service.dart';
 import 'services/daily_challenge_service.dart';
 import 'services/history_service.dart';
 import 'services/progress_service.dart';
+import 'services/settings_service.dart';
 import 'services/storage_service.dart';
 import 'services/streak_service.dart';
 import 'theme/app_theme.dart';
@@ -42,7 +43,7 @@ class LexivoApp extends StatefulWidget {
 }
 
 class _LexivoAppState extends State<LexivoApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+  final SettingsService _settingsService = SettingsService();
   late final AuthService _authService = widget.authService ?? AuthService();
   late final bool _ownsAuthService = widget.authService == null;
   final BookmarkService _bookmarkService = BookmarkService();
@@ -82,6 +83,7 @@ class _LexivoAppState extends State<LexivoApp> {
     _historyService.dispose();
     _streakService.dispose();
     _achievementService.dispose();
+    _settingsService.dispose();
     super.dispose();
   }
 
@@ -101,6 +103,7 @@ class _LexivoAppState extends State<LexivoApp> {
     await _historyService.load();
     await _streakService.load();
     await _achievementService.load();
+    await _settingsService.load();
     if (!mounted) return;
     _onboardingCompleted = completed;
   }
@@ -201,6 +204,7 @@ class _LexivoAppState extends State<LexivoApp> {
         bookmarkService: _bookmarkService,
         streakService: _streakService,
         achievementService: _achievementService,
+        settingsService: _settingsService,
         onLogout: _handleLogout,
       ),
     ];
@@ -263,18 +267,23 @@ class _LexivoAppState extends State<LexivoApp> {
       _AppStage.home => mainShell,
     };
 
-    return MaterialApp(
-      title: 'Lexivo',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 450),
-        switchInCurve: Curves.easeOut,
-        switchOutCurve: Curves.easeIn,
-        child: activeScreen,
-      ),
+    return ListenableBuilder(
+      listenable: _settingsService,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'Lexivo',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: _settingsService.themeMode,
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 450),
+            switchInCurve: Curves.easeOut,
+            switchOutCurve: Curves.easeIn,
+            child: activeScreen,
+          ),
+        );
+      },
     );
   }
 }
