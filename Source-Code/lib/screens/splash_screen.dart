@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
-import 'lexivo_logo.dart';
+import '../widgets/lexivo_logo.dart';
 
 /// Branded splash screen with logo entrance and smooth loading animation.
 class SplashScreen extends StatefulWidget {
