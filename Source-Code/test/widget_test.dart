@@ -31,6 +31,7 @@ import 'package:lexivo/services/persistence_service.dart';
 import 'package:lexivo/services/progress_service.dart';
 import 'package:lexivo/services/settings_service.dart';
 import 'package:lexivo/services/streak_service.dart';
+import 'package:lexivo/widgets/async_state_views.dart';
 
 void main() {
   setUp(() {
@@ -720,5 +721,31 @@ void main() {
 
     // Clear helper removes all lexivo keys cleanly
     await PersistenceService.clearAll();
+  });
+
+  testWidgets('LexivoLoadingView and LexivoErrorView render and handle retry', (tester) async {
+    var retried = false;
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: LexivoLoadingView(message: 'Fetching words...')),
+      ),
+    );
+    expect(find.text('Fetching words...'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LexivoErrorView(
+            message: 'Unable to load data.',
+            onRetry: () => retried = true,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Unable to load data.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('lexivo-error-retry-button')));
+    expect(retried, isTrue);
   });
 }

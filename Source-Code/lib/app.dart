@@ -20,6 +20,7 @@ import 'services/settings_service.dart';
 import 'services/storage_service.dart';
 import 'services/streak_service.dart';
 import 'theme/app_theme.dart';
+import 'widgets/async_state_views.dart';
 
 enum _AppStage { splash, onboarding, login, register, home }
 
@@ -55,6 +56,7 @@ class _LexivoAppState extends State<LexivoApp> {
   final AchievementService _achievementService = AchievementService();
   late _AppStage _stage = _initialStage();
   bool _onboardingCompleted = false;
+  String? _bootstrapError;
   int _selectedIndex = 0;
 
   _AppStage _initialStage() {
@@ -94,20 +96,31 @@ class _LexivoAppState extends State<LexivoApp> {
   }
 
   Future<void> _bootstrapSession() async {
-    final completed = await PersistenceService.loadAll(
-      settingsService: _settingsService,
-      authService: _authService,
-      bookmarkService: _bookmarkService,
-      dailyChallengeService: _dailyChallengeService,
-      progressService: _progressService,
-      historyService: _historyService,
-      streakService: _streakService,
-      achievementService: _achievementService,
-      checkOnboarding: widget.showOnboarding == null,
-    );
-    if (!mounted) return;
-    _onboardingCompleted =
-        widget.showOnboarding == null ? completed : !widget.showOnboarding!;
+    try {
+      final completed = await PersistenceService.loadAll(
+        settingsService: _settingsService,
+        authService: _authService,
+        bookmarkService: _bookmarkService,
+        dailyChallengeService: _dailyChallengeService,
+        progressService: _progressService,
+        historyService: _historyService,
+        streakService: _streakService,
+        achievementService: _achievementService,
+        checkOnboarding: widget.showOnboarding == null,
+      );
+      if (!mounted) return;
+      setState(() {
+        _bootstrapError = null;
+        _onboardingCompleted =
+            widget.showOnboarding == null ? completed : !widget.showOnboarding!;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _bootstrapError =
+            'Could not load your saved Lexivo data. You can retry safely.';
+      });
+    }
   }
 
   void _handleSplashFinished() {
@@ -213,7 +226,15 @@ class _LexivoAppState extends State<LexivoApp> {
 
     final mainShell = Scaffold(
       key: const ValueKey('lexivo-shell'),
-      body: IndexedStack(index: _selectedIndex, children: destinations),
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        child: KeyedSubtree(
+          key: ValueKey('lexivo-tab-$_selectedIndex'),
+          child: destinations[_selectedIndex],
+        ),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) => setState(() => _selectedIndex = index),
@@ -247,27 +268,36 @@ class _LexivoAppState extends State<LexivoApp> {
       ),
     );
 
-    final Widget activeScreen = switch (_stage) {
-      _AppStage.splash => SplashScreen(
-          key: const ValueKey('lexivo-splash'),
-          onFinished: _handleSplashFinished,
-        ),
-      _AppStage.onboarding => OnboardingScreen(
-          key: const ValueKey('lexivo-onboarding'),
-          onComplete: _handleOnboardingComplete,
-        ),
-      _AppStage.login => LoginScreen(
-          key: const ValueKey('lexivo-login'),
-          onLogin: _handleLogin,
-          onGoToRegister: () => setState(() => _stage = _AppStage.register),
-        ),
-      _AppStage.register => RegisterScreen(
-          key: const ValueKey('lexivo-register'),
-          onRegister: _handleRegister,
-          onGoToLogin: () => setState(() => _stage = _AppStage.login),
-        ),
-      _AppStage.home => mainShell,
-    };
+    final Widget activeScreen = _bootstrapError != null
+        ? Scaffold(
+            key: const ValueKey('lexivo-bootstrap-error'),
+            body: LexivoErrorView(
+              message: _bootstrapError!,
+              onRetry: _bootstrapSession,
+            ),
+          )
+        : switch (_stage) {
+            _AppStage.splash => SplashScreen(
+                key: const ValueKey('lexivo-splash'),
+                onFinished: _handleSplashFinished,
+              ),
+            _AppStage.onboarding => OnboardingScreen(
+                key: const ValueKey('lexivo-onboarding'),
+                onComplete: _handleOnboardingComplete,
+              ),
+            _AppStage.login => LoginScreen(
+                key: const ValueKey('lexivo-login'),
+                onLogin: _handleLogin,
+                onGoToRegister: () =>
+                    setState(() => _stage = _AppStage.register),
+              ),
+            _AppStage.register => RegisterScreen(
+                key: const ValueKey('lexivo-register'),
+                onRegister: _handleRegister,
+                onGoToLogin: () => setState(() => _stage = _AppStage.login),
+              ),
+            _AppStage.home => mainShell,
+          };
 
     return ListenableBuilder(
       listenable: _settingsService,

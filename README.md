@@ -4,7 +4,7 @@
 > **Platform:** Android & Web (Flutter)  
 > **Package Name:** `lexivo` (`com.example.lexivo`)  
 > **Latest Release:** `v1.0.0` (In Progress)  
-> **Status:** Local Persistence, Settings, User Profile, Achievements, Streak, Learning History, Progress Dashboard, Quiz Results, Daily Challenge, Word Matching, Fill-in-the-Blanks, Quiz, Flashcards, Saved Words, Bookmarks, Difficulty Levels, Categories, Beginner Examples, Pronunciation, Word Detail, Search, 5-Tab Nav, Home, Auth, Onboarding, Splash & Design System Complete
+> **Status:** Polished UX, Local Persistence, Settings, Profile, Achievements, Streak, History, Progress, Quiz Results, Daily Challenge, Matching, Blanks, Quiz, Flashcards, Saved, Bookmarks, Levels, Categories, Examples, Pronunciation, Detail, Search, 5-Tab Nav, Home, Auth, Onboarding, Splash & Design System Complete
 
 ---
 
@@ -69,6 +69,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 - **`DailyChallengeService` & `DailyChallengeScreen`** (`lib/services/daily_challenge_service.dart`, `lib/screens/daily_challenge_screen.dart`) — Rotates 3 daily vocabulary words deterministically by date with beginner examples, usage explanations, pronunciation play/pause, bookmarks, `SharedPreferences` completion tracking, and daily streak updates. Surfaced directly on `HomeScreen`.
 - **`WordMatchRound` & `WordMatchScreen`** (`lib/models/word_match_pair.dart`, `lib/screens/word_match_screen.dart`) — Interactive two-column word-matching game launched from `PracticeScreen`: pair vocabulary words with shuffled meanings, track matched pairs and attempts, get instant match/mismatch feedback, filter by difficulty, reset, and view completion accuracy.
 - **`FillBlankQuestion` & `FillBlankScreen`** (`lib/models/fill_blank_question.dart`, `lib/screens/fill_blank_screen.dart`) — Contextual fill-in-the-blanks activity launched from `PracticeScreen` with difficulty filters, sentence cards with blank masking, optional meaning hint toggle, 4 word options, instant validation & usage explanation, live score, and completion summary with retry.
+- **`AppRoutes`, `LexivoLoadingView`, `LexivoErrorView` & `LexivoFadeIn`** (`lib/utils/app_routes.dart`, `lib/widgets/async_state_views.dart`) — Smooth fade-slide route transitions, animated tab switching in `LexivoApp`, reusable loading indicator and error/retry views, subtle fade-in entrance animations, global `ErrorWidget.builder` fallback in `main.dart`, and bootstrap error recovery.
 - **`PersistenceService`** (`lib/services/persistence_service.dart`) — Centralized offline-first bootstrapper using `SharedPreferences` that restores **all** local stores in parallel on startup (user preferences, auth session, bookmarks, daily challenge, progress metrics, learning history, streaks, and achievements) with safe JSON error recovery so data remains intact across restarts.
 - **`SettingsService` & `SettingsScreen`** (`lib/services/settings_service.dart`, `lib/screens/settings_screen.dart`) — Persistent app preferences backed by `SharedPreferences`: live **Light / Dark / System** theme switcher (`SegmentedButton`), **Daily reminders** notification toggle, **Pronunciation & effects** sound toggle, and volume slider. Accessible from the `ProfileScreen` AppBar.
 - **`ProfileScreen`** (`lib/screens/profile_screen.dart`) — Full user profile displaying a hero personal details card (avatar initials, editable name & bio, level/streak chips), 2×2 **Learning Statistics** grid (words learned, quizzes done, accuracy, saved words), shortcuts to Achievements, Streak, Progress Dashboard, and Learning History, plus an **Account Information** section and sign-out confirmation.
@@ -161,7 +162,10 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 │   │   │   ├── app_spacing.dart  # 4 px spacing grid & radius tokens
 │   │   │   ├── app_typography.dart # Material 3 typography scale
 │   │   │   └── app_theme.dart    # Light & dark ThemeData configuration
+│   │   ├── utils/
+│   │   │   └── app_routes.dart       # Fade-slide page transitions
 │   │   ├── widgets/
+│   │   │   ├── async_state_views.dart # Loading, error/retry & fade-in widgets
 │   │   │   ├── empty_state_card.dart # Reusable empty-state card widget
 │   │   │   ├── difficulty_level_section.dart # Beginner/Intermediate/Advanced cards
 │   │   │   ├── flashcard_widget.dart # 3D flip animation flashcard
