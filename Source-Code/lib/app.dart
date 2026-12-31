@@ -150,7 +150,11 @@ class _LexivoAppState extends State<LexivoApp> {
     final session = _authService.currentSession;
 
     final destinations = <Widget>[
-      HomeScreen(onStartPractice: () => setState(() => _selectedIndex = 2)),
+      HomeScreen(
+        userName: session?.name,
+        onStartPractice: () => setState(() => _selectedIndex = 2),
+        onOpenVocabulary: () => setState(() => _selectedIndex = 1),
+      ),
       const VocabularyScreen(),
       const PracticeScreen(),
       SettingsScreen(

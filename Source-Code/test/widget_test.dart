@@ -17,11 +17,33 @@ void main() {
         showLogin: false,
       ),
     );
-    expect(find.text('Lexivo'), findsOneWidget);
+    expect(find.text('DAILY WORD'), findsOneWidget);
+    expect(find.text('Eloquent'), findsOneWidget);
+    expect(find.text('Learning Statistics'), findsOneWidget);
+    expect(find.text('Categories'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Words'), findsOneWidget);
     expect(find.text('Practice'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
+  });
+
+  testWidgets('Home search filters vocabulary categories', (tester) async {
+    await tester.pumpWidget(
+      const LexivoApp(
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
+    );
+
+    expect(find.text('Business'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('home-search-field')),
+      'travel',
+    );
+    await tester.pump();
+    expect(find.text('Travel'), findsOneWidget);
+    expect(find.text('Business'), findsNothing);
   });
 
   testWidgets('Splash screen transitions to onboarding then home', (tester) async {
