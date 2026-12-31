@@ -10,6 +10,7 @@ import '../widgets/lexivo_button.dart';
 import '../widgets/lexivo_card.dart';
 import 'fill_blank_screen.dart';
 import 'quiz_screen.dart';
+import 'word_match_screen.dart';
 
 /// Interactive flashcard practice screen with 3D flip animations and deck progress.
 class PracticeScreen extends StatefulWidget {
@@ -103,44 +104,68 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final deck = _deck;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Practice'),
-        actions: [
-          TextButton.icon(
-            key: const ValueKey('practice-open-blanks-button'),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => FillBlankScreen(
-                    words: widget.words,
-                    initialDifficulty: _selectedDifficulty,
-                  ),
-                ),
-              );
-            },
-            icon: const Icon(Icons.edit_note_rounded, size: 18),
-            label: const Text('Blanks'),
-          ),
-          TextButton.icon(
-            key: const ValueKey('practice-open-quiz-button'),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => QuizScreen(
-                    words: widget.words,
-                    initialDifficulty: _selectedDifficulty,
-                  ),
-                ),
-              );
-            },
-            icon: const Icon(Icons.quiz_outlined, size: 18),
-            label: const Text('Quiz'),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Practice')),
       body: ListView(
         padding: AppSpacing.screenPadding,
         children: [
+          // Practice activity launchers
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                ActionChip(
+                  key: const ValueKey('practice-open-quiz-button'),
+                  avatar: const Icon(Icons.quiz_outlined, size: 18),
+                  label: const Text('Quiz'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => QuizScreen(
+                          words: widget.words,
+                          initialDifficulty: _selectedDifficulty,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                ActionChip(
+                  key: const ValueKey('practice-open-blanks-button'),
+                  avatar: const Icon(Icons.edit_note_rounded, size: 18),
+                  label: const Text('Fill in Blanks'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => FillBlankScreen(
+                          words: widget.words,
+                          initialDifficulty: _selectedDifficulty,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                ActionChip(
+                  key: const ValueKey('practice-open-match-button'),
+                  avatar: const Icon(Icons.extension_outlined, size: 18),
+                  label: const Text('Word Match'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => WordMatchScreen(
+                          words: widget.words,
+                          initialDifficulty: _selectedDifficulty,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: AppSpacing.md),
+
           // Difficulty filter chips
           Wrap(
             spacing: AppSpacing.xs,

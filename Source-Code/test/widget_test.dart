@@ -6,12 +6,14 @@ import 'package:lexivo/app.dart';
 import 'package:lexivo/models/fill_blank_question.dart';
 import 'package:lexivo/models/quiz_question.dart';
 import 'package:lexivo/models/word_entry.dart';
+import 'package:lexivo/models/word_match_pair.dart';
 import 'package:lexivo/screens/fill_blank_screen.dart';
 import 'package:lexivo/screens/practice_screen.dart';
 import 'package:lexivo/screens/quiz_screen.dart';
 import 'package:lexivo/screens/saved_screen.dart';
 import 'package:lexivo/screens/vocabulary_search_screen.dart';
 import 'package:lexivo/screens/word_detail_screen.dart';
+import 'package:lexivo/screens/word_match_screen.dart';
 import 'package:lexivo/services/bookmark_service.dart';
 
 void main() {
@@ -399,5 +401,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Activity Complete!'), findsOneWidget);
     expect(find.text('1 / 2 completed (50%)'), findsOneWidget);
+  });
+
+  testWidgets('WordMatchScreen validates mismatches and completes matching round', (tester) async {
+    final round = WordMatchRound.generate(
+      library: WordEntry.sampleLibrary,
+      maxPairs: 2,
+      seed: 3,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: WordMatchScreen(round: round)),
+    );
+
+    final first = round.pairs[0];
+    final second = round.pairs[1];
+
+    expect(find.text('Matched 0 of 2'), findsOneWidget);
+
+    // Mismatch shows error feedback
+    await tester.tap(find.byKey(ValueKey('match-word-${first.id}')));
+    await tester.pump();
+    await tester.tap(find.byKey(ValueKey('match-meaning-${second.id}')));
+    await tester.pump();
+    expect(find.text('Not a match — try again!'), findsOneWidget);
+
+    // Match both pairs correctly
+    await tester.tap(find.byKey(ValueKey('match-word-${first.id}')));
+    await tester.pump();
+    await tester.tap(find.byKey(ValueKey('match-meaning-${first.id}')));
+    await tester.pump();
+    expect(find.text('Matched 1 of 2'), findsOneWidget);
+
+    await tester.tap(find.byKey(ValueKey('match-word-${second.id}')));
+    await tester.pump();
+    await tester.tap(find.byKey(ValueKey('match-meaning-${second.id}')));
+    await tester.pump();
+    expect(find.text('Matching Complete!'), findsOneWidget);
+    expect(find.text('2 pairs matched in 3 attempts (67%)'), findsOneWidget);
   });
 }
