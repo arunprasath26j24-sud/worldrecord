@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_spacing.dart';
+import '../widgets/lexivo_card.dart';
+
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -8,12 +11,15 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpacing.screenPadding,
         children: const [
-          ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('Lexivo'),
-            subtitle: Text('Version 1.0.0'),
+          LexivoCard(
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              leading: Icon(Icons.info_outline),
+              title: Text('Lexivo'),
+              subtitle: Text('Version 1.0.0'),
+            ),
           ),
         ],
       ),
