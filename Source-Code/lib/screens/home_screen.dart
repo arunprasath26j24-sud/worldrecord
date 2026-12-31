@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/vocabulary_category.dart';
 import '../services/bookmark_service.dart';
+import '../services/daily_challenge_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/difficulty_level_section.dart';
 import '../widgets/lexivo_card.dart';
 import '../widgets/lexivo_logo.dart';
+import 'daily_challenge_screen.dart';
 import 'vocabulary_search_screen.dart';
 
 /// Main Home dashboard with greeting, search bar, daily word, stats, and categories.
@@ -17,12 +19,14 @@ class HomeScreen extends StatefulWidget {
     this.onOpenVocabulary,
     this.userName,
     this.bookmarkService,
+    this.challengeService,
   });
 
   final VoidCallback onStartPractice;
   final VoidCallback? onOpenVocabulary;
   final String? userName;
   final BookmarkService? bookmarkService;
+  final DailyChallengeService? challengeService;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -252,6 +256,93 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
 
           const SizedBox(height: AppSpacing.xl),
+
+          // Daily Vocabulary Challenge Card
+          if (widget.challengeService != null) ...[
+            ListenableBuilder(
+              listenable: widget.challengeService!,
+              builder: (context, _) {
+                final challenge = widget.challengeService!;
+                return LexivoCard(
+                  key: const ValueKey('home-daily-challenge-card'),
+                  padding: AppSpacing.cardPaddingCompact,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DailyChallengeScreen(
+                          challengeService: challenge,
+                          bookmarkService: widget.bookmarkService,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(AppSpacing.xs + 2),
+                            decoration: BoxDecoration(
+                              color: (challenge.isComplete
+                                      ? AppColors.success
+                                      : AppColors.secondary)
+                                  .withValues(alpha: 0.14),
+                              borderRadius: AppSpacing.borderMd,
+                            ),
+                            child: Icon(
+                              challenge.isComplete
+                                  ? Icons.check_circle_rounded
+                                  : Icons.bolt_rounded,
+                              color: challenge.isComplete
+                                  ? AppColors.success
+                                  : AppColors.secondary,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Daily Vocabulary Challenge',
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                Text(
+                                  challenge.isComplete
+                                      ? 'All ${challenge.totalCount} words completed!'
+                                      : '${challenge.completedCount} of ${challenge.totalCount} words completed',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right_rounded),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      ClipRRect(
+                        borderRadius: AppSpacing.borderPill,
+                        child: LinearProgressIndicator(
+                          value: challenge.progress,
+                          minHeight: 6,
+                          backgroundColor:
+                              AppColors.secondary.withValues(alpha: 0.14),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            challenge.isComplete
+                                ? AppColors.success
+                                : AppColors.secondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: AppSpacing.xl),
+          ],
 
           // Learning Statistics Section
           Text('Learning Statistics', style: theme.textTheme.titleLarge),

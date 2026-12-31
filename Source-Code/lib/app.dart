@@ -11,6 +11,7 @@ import 'screens/saved_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/auth_service.dart';
 import 'services/bookmark_service.dart';
+import 'services/daily_challenge_service.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 
@@ -41,6 +42,7 @@ class _LexivoAppState extends State<LexivoApp> {
   late final AuthService _authService = widget.authService ?? AuthService();
   late final bool _ownsAuthService = widget.authService == null;
   final BookmarkService _bookmarkService = BookmarkService();
+  final DailyChallengeService _dailyChallengeService = DailyChallengeService();
   late _AppStage _stage = _initialStage();
   bool _onboardingCompleted = false;
   int _selectedIndex = 0;
@@ -67,6 +69,7 @@ class _LexivoAppState extends State<LexivoApp> {
       _authService.dispose();
     }
     _bookmarkService.dispose();
+    _dailyChallengeService.dispose();
     super.dispose();
   }
 
@@ -81,6 +84,7 @@ class _LexivoAppState extends State<LexivoApp> {
         : !widget.showOnboarding!;
     await _authService.restoreSession();
     await _bookmarkService.loadBookmarks();
+    await _dailyChallengeService.load();
     if (!mounted) return;
     _onboardingCompleted = completed;
   }
@@ -158,6 +162,7 @@ class _LexivoAppState extends State<LexivoApp> {
       HomeScreen(
         userName: session?.name,
         bookmarkService: _bookmarkService,
+        challengeService: _dailyChallengeService,
         onStartPractice: () => setState(() => _selectedIndex = 2),
         onOpenVocabulary: () => setState(() => _selectedIndex = 1),
       ),

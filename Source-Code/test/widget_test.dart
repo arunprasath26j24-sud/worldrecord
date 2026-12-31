@@ -7,6 +7,7 @@ import 'package:lexivo/models/fill_blank_question.dart';
 import 'package:lexivo/models/quiz_question.dart';
 import 'package:lexivo/models/word_entry.dart';
 import 'package:lexivo/models/word_match_pair.dart';
+import 'package:lexivo/screens/daily_challenge_screen.dart';
 import 'package:lexivo/screens/fill_blank_screen.dart';
 import 'package:lexivo/screens/practice_screen.dart';
 import 'package:lexivo/screens/quiz_screen.dart';
@@ -15,6 +16,7 @@ import 'package:lexivo/screens/vocabulary_search_screen.dart';
 import 'package:lexivo/screens/word_detail_screen.dart';
 import 'package:lexivo/screens/word_match_screen.dart';
 import 'package:lexivo/services/bookmark_service.dart';
+import 'package:lexivo/services/daily_challenge_service.dart';
 
 void main() {
   setUp(() {
@@ -439,5 +441,28 @@ void main() {
     await tester.pump();
     expect(find.text('Matching Complete!'), findsOneWidget);
     expect(find.text('2 pairs matched in 3 attempts (67%)'), findsOneWidget);
+  });
+
+  testWidgets('DailyChallengeScreen tracks completion of daily words', (tester) async {
+    final service = DailyChallengeService(clockDate: DateTime(2026, 12, 31));
+    addTearDown(service.dispose);
+    await service.load();
+
+    await tester.pumpWidget(
+      MaterialApp(home: DailyChallengeScreen(challengeService: service)),
+    );
+
+    expect(find.text('0 of 3 completed'), findsOneWidget);
+    final words = service.dailyWords;
+
+    for (var i = 0; i < words.length; i++) {
+      final toggle = find.byKey(ValueKey('daily-word-toggle-${words[i].id}'));
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pump();
+    }
+
+    expect(find.text('3 of 3 completed'), findsOneWidget);
+    expect(find.text('Challenge Complete!'), findsOneWidget);
   });
 }
