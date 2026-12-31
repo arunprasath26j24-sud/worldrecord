@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lexivo/app.dart';
 import 'package:lexivo/models/word_entry.dart';
+import 'package:lexivo/screens/practice_screen.dart';
 import 'package:lexivo/screens/saved_screen.dart';
 import 'package:lexivo/screens/vocabulary_search_screen.dart';
 import 'package:lexivo/screens/word_detail_screen.dart';
@@ -289,5 +290,25 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('remove-saved-w5')));
     await tester.pump();
     expect(find.text('No saved words yet'), findsOneWidget);
+  });
+
+  testWidgets('PracticeScreen flashes card front, flips to meaning, and navigates', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: PracticeScreen()),
+    );
+
+    expect(find.text('Card 1 of 12'), findsOneWidget);
+    expect(find.text('Eloquent'), findsOneWidget);
+    expect(find.text('Tap card to reveal meaning'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('flashcard-flip-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('MEANING'), findsOneWidget);
+    expect(find.text(WordEntry.sampleLibrary.first.definition), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('flashcard-next-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Card 2 of 12'), findsOneWidget);
+    expect(find.text('Resilient'), findsOneWidget);
   });
 }

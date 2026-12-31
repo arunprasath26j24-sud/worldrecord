@@ -162,7 +162,7 @@ class _LexivoAppState extends State<LexivoApp> {
         onOpenVocabulary: () => setState(() => _selectedIndex = 1),
       ),
       ExploreScreen(bookmarkService: _bookmarkService),
-      const PracticeScreen(),
+      PracticeScreen(bookmarkService: _bookmarkService),
       SavedScreen(
         bookmarkService: _bookmarkService,
         onExplore: () => setState(() => _selectedIndex = 1),
