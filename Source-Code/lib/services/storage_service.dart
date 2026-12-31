@@ -1,0 +1,29 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/word_entry.dart';
+
+/// Local offline-first persistence service for Lexivo vocabulary data.
+class StorageService {
+  StorageService._();
+
+  static const _wordsKey = 'lexivo_words';
+
+  static Future<List<WordEntry>> loadWords() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_wordsKey);
+    if (raw == null || raw.isEmpty) return [];
+
+    final decoded = jsonDecode(raw) as List<dynamic>;
+    return decoded
+        .map((item) => WordEntry.fromJson(Map<String, Object?>.from(item as Map)))
+        .toList();
+  }
+
+  static Future<void> saveWords(List<WordEntry> words) async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded = jsonEncode(words.map((w) => w.toJson()).toList());
+    await prefs.setString(_wordsKey, encoded);
+  }
+}
