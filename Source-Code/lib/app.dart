@@ -10,6 +10,7 @@ import 'screens/register_screen.dart';
 import 'screens/saved_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/auth_service.dart';
+import 'services/bookmark_service.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 
@@ -39,6 +40,7 @@ class _LexivoAppState extends State<LexivoApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   late final AuthService _authService = widget.authService ?? AuthService();
   late final bool _ownsAuthService = widget.authService == null;
+  final BookmarkService _bookmarkService = BookmarkService();
   late _AppStage _stage = _initialStage();
   bool _onboardingCompleted = false;
   int _selectedIndex = 0;
@@ -64,6 +66,7 @@ class _LexivoAppState extends State<LexivoApp> {
     if (_ownsAuthService) {
       _authService.dispose();
     }
+    _bookmarkService.dispose();
     super.dispose();
   }
 
@@ -77,6 +80,7 @@ class _LexivoAppState extends State<LexivoApp> {
         ? await StorageService.hasCompletedOnboarding()
         : !widget.showOnboarding!;
     await _authService.restoreSession();
+    await _bookmarkService.loadBookmarks();
     if (!mounted) return;
     _onboardingCompleted = completed;
   }
@@ -153,12 +157,16 @@ class _LexivoAppState extends State<LexivoApp> {
     final destinations = <Widget>[
       HomeScreen(
         userName: session?.name,
+        bookmarkService: _bookmarkService,
         onStartPractice: () => setState(() => _selectedIndex = 2),
         onOpenVocabulary: () => setState(() => _selectedIndex = 1),
       ),
-      const ExploreScreen(),
+      ExploreScreen(bookmarkService: _bookmarkService),
       const PracticeScreen(),
-      SavedScreen(onExplore: () => setState(() => _selectedIndex = 1)),
+      SavedScreen(
+        bookmarkService: _bookmarkService,
+        onExplore: () => setState(() => _selectedIndex = 1),
+      ),
       ProfileScreen(
         session: session,
         onLogout: _handleLogout,

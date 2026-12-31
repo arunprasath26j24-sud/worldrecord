@@ -4,8 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lexivo/app.dart';
 import 'package:lexivo/models/word_entry.dart';
+import 'package:lexivo/screens/saved_screen.dart';
 import 'package:lexivo/screens/vocabulary_search_screen.dart';
 import 'package:lexivo/screens/word_detail_screen.dart';
+import 'package:lexivo/services/bookmark_service.dart';
 
 void main() {
   setUp(() {
@@ -248,5 +250,25 @@ void main() {
     expect(find.text('Itinerary'), findsOneWidget);
     expect(find.text('Eloquent'), findsOneWidget); // chip only
     expect(find.text('4 found'), findsOneWidget);
+  });
+
+  testWidgets('Bookmark feature saves and removes favorite words', (tester) async {
+    final bookmarkService = BookmarkService();
+    addTearDown(bookmarkService.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(home: SavedScreen(bookmarkService: bookmarkService)),
+    );
+
+    expect(find.text('No saved words yet'), findsOneWidget);
+
+    await bookmarkService.save('w1');
+    await tester.pump();
+    expect(find.text('Eloquent'), findsOneWidget);
+    expect(find.text('1 saved word'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('remove-saved-w1')));
+    await tester.pump();
+    expect(find.text('No saved words yet'), findsOneWidget);
   });
 }

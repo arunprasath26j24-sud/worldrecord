@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/word_entry.dart';
 import '../screens/vocabulary_search_screen.dart';
+import '../services/bookmark_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import 'lexivo_card.dart';
@@ -11,9 +12,11 @@ class DifficultyLevelSection extends StatelessWidget {
   const DifficultyLevelSection({
     super.key,
     this.words = WordEntry.sampleLibrary,
+    this.bookmarkService,
   });
 
   final List<WordEntry> words;
+  final BookmarkService? bookmarkService;
 
   int _countFor(WordDifficulty difficulty) {
     return words.where((w) => w.difficulty == difficulty).length;
@@ -72,6 +75,7 @@ class DifficultyLevelSection extends StatelessWidget {
                     builder: (_) => VocabularySearchScreen(
                       words: words,
                       initialDifficulty: level.difficulty,
+                      bookmarkService: bookmarkService,
                     ),
                   ),
                 );

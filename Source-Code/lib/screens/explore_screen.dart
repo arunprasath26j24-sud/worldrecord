@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/vocabulary_category.dart';
+import '../services/bookmark_service.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/difficulty_level_section.dart';
 import '../widgets/lexivo_card.dart';
@@ -8,7 +9,9 @@ import 'vocabulary_search_screen.dart';
 
 /// Explore screen for discovering vocabulary topics and word collections.
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key});
+  const ExploreScreen({super.key, this.bookmarkService});
+
+  final BookmarkService? bookmarkService;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -49,7 +52,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => const VocabularySearchScreen(),
+                  builder: (_) => VocabularySearchScreen(
+                    bookmarkService: widget.bookmarkService,
+                  ),
                 ),
               );
             },
@@ -99,6 +104,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       MaterialPageRoute<void>(
                         builder: (_) => VocabularySearchScreen(
                           initialQuery: category.title,
+                          bookmarkService: widget.bookmarkService,
                         ),
                       ),
                     );
@@ -144,7 +150,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
             ),
           const SizedBox(height: AppSpacing.lg),
-          const DifficultyLevelSection(),
+          DifficultyLevelSection(bookmarkService: widget.bookmarkService),
         ],
       ),
     );

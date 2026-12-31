@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/word_entry.dart';
+import '../services/bookmark_service.dart';
 import '../services/pronunciation_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -17,6 +18,7 @@ class WordDetailScreen extends StatefulWidget {
     this.onToggleFavorite,
     this.onPractice,
     this.pronunciationService,
+    this.bookmarkService,
   });
 
   final WordEntry word;
@@ -24,6 +26,7 @@ class WordDetailScreen extends StatefulWidget {
   final ValueChanged<bool>? onToggleFavorite;
   final VoidCallback? onPractice;
   final PronunciationService? pronunciationService;
+  final BookmarkService? bookmarkService;
 
   @override
   State<WordDetailScreen> createState() => _WordDetailScreenState();
@@ -59,7 +62,26 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
     };
   }
 
-  void _toggleFavorite() {
+  Future<void> _toggleFavorite() async {
+    final service = widget.bookmarkService;
+    if (service != null) {
+      final saved = await service.toggle(widget.word.id);
+      if (!mounted) return;
+      setState(() => _isFavorite = saved);
+      widget.onToggleFavorite?.call(saved);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              saved
+                  ? 'Saved "${widget.word.term}" to favorites'
+                  : 'Removed "${widget.word.term}" from saved',
+            ),
+          ),
+        );
+      return;
+    }
     setState(() => _isFavorite = !_isFavorite);
     widget.onToggleFavorite?.call(_isFavorite);
   }
@@ -68,6 +90,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final word = widget.word;
+    final isSaved = widget.bookmarkService?.isBookmarked(word.id) ?? _isFavorite;
     final diffColor = _difficultyColor(word.difficulty);
     final activeBars = _difficultyBars(word.difficulty);
 
@@ -77,13 +100,13 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
         actions: [
           IconButton(
             key: const ValueKey('word-detail-favorite-button'),
-            tooltip: _isFavorite ? 'Remove from saved' : 'Save word',
+            tooltip: isSaved ? 'Remove from saved' : 'Save word',
             onPressed: _toggleFavorite,
             icon: Icon(
-              _isFavorite
+              isSaved
                   ? Icons.bookmark_rounded
                   : Icons.bookmark_border_rounded,
-              color: _isFavorite ? AppColors.primary : null,
+              color: isSaved ? AppColors.primary : null,
             ),
           ),
         ],

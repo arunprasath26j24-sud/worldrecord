@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/word_entry.dart';
+import '../services/bookmark_service.dart';
 import '../services/pronunciation_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -15,12 +16,14 @@ class VocabularySearchScreen extends StatefulWidget {
     this.words = WordEntry.sampleLibrary,
     this.initialQuery = '',
     this.initialDifficulty,
+    this.bookmarkService,
     this.onToggleFavorite,
   });
 
   final List<WordEntry> words;
   final String initialQuery;
   final WordDifficulty? initialDifficulty;
+  final BookmarkService? bookmarkService;
   final ValueChanged<WordEntry>? onToggleFavorite;
 
   @override
@@ -60,18 +63,38 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
     setState(() => _query = suggestion);
   }
 
-  void _toggleFavorite(WordEntry entry) {
-    setState(() {
-      if (_localFavorites.contains(entry.id)) {
-        _localFavorites.remove(entry.id);
-      } else {
-        _localFavorites.add(entry.id);
-      }
-    });
+  Future<void> _toggleFavorite(WordEntry entry) async {
+    final service = widget.bookmarkService;
+    if (service != null) {
+      final saved = await service.toggle(entry.id);
+      if (!mounted) return;
+      setState(() {});
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              saved
+                  ? 'Saved "${entry.term}" to favorites'
+                  : 'Removed "${entry.term}" from saved',
+            ),
+          ),
+        );
+    } else {
+      setState(() {
+        if (_localFavorites.contains(entry.id)) {
+          _localFavorites.remove(entry.id);
+        } else {
+          _localFavorites.add(entry.id);
+        }
+      });
+    }
     widget.onToggleFavorite?.call(entry);
   }
 
   bool _isFavorite(WordEntry entry) {
+    final service = widget.bookmarkService;
+    if (service != null) return service.isBookmarked(entry.id);
     return entry.isFavorite || _localFavorites.contains(entry.id);
   }
 
@@ -114,8 +137,15 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
         builder: (_) => WordDetailScreen(
           word: word,
           isFavorite: _isFavorite(word),
+          bookmarkService: widget.bookmarkService,
           pronunciationService: _pronunciationService,
-          onToggleFavorite: (_) => _toggleFavorite(word),
+          onToggleFavorite: (_) {
+            if (widget.bookmarkService == null) {
+              _toggleFavorite(word);
+            } else {
+              setState(() {});
+            }
+          },
         ),
       ),
     );

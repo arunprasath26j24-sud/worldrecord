@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/vocabulary_category.dart';
+import '../services/bookmark_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/difficulty_level_section.dart';
@@ -15,11 +16,13 @@ class HomeScreen extends StatefulWidget {
     required this.onStartPractice,
     this.onOpenVocabulary,
     this.userName,
+    this.bookmarkService,
   });
 
   final VoidCallback onStartPractice;
   final VoidCallback? onOpenVocabulary;
   final String? userName;
+  final BookmarkService? bookmarkService;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -131,7 +134,10 @@ class _HomeScreenState extends State<HomeScreen> {
             onSubmitted: (value) {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => VocabularySearchScreen(initialQuery: value),
+                  builder: (_) => VocabularySearchScreen(
+                    initialQuery: value,
+                    bookmarkService: widget.bookmarkService,
+                  ),
                 ),
               );
             },
@@ -183,15 +189,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     const Spacer(),
                     IconButton(
                       key: const ValueKey('daily-word-favorite-button'),
-                      tooltip: _dailyWordFavorited
+                      tooltip: (widget.bookmarkService?.isBookmarked('w1') ?? _dailyWordFavorited)
                           ? 'Remove from favorites'
                           : 'Save to favorites',
                       visualDensity: VisualDensity.compact,
                       onPressed: () {
+                        final service = widget.bookmarkService;
+                        if (service != null) {
+                          service.toggle('w1');
+                        }
                         setState(() => _dailyWordFavorited = !_dailyWordFavorited);
                       },
                       icon: Icon(
-                        _dailyWordFavorited
+                        (widget.bookmarkService?.isBookmarked('w1') ?? _dailyWordFavorited)
                             ? Icons.favorite_rounded
                             : Icons.favorite_border_rounded,
                         color: Colors.white,
@@ -342,6 +352,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       MaterialPageRoute<void>(
                         builder: (_) => VocabularySearchScreen(
                           initialQuery: category.title,
+                          bookmarkService: widget.bookmarkService,
                         ),
                       ),
                     );
@@ -353,7 +364,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: AppSpacing.xl),
 
           // Difficulty-Based Learning Section
-          const DifficultyLevelSection(),
+          DifficultyLevelSection(bookmarkService: widget.bookmarkService),
         ],
       ),
     );
