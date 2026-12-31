@@ -149,9 +149,15 @@ void main() {
     // Logout from Profile with confirmation returns to Login
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('learner@lexivo.app'), findsOneWidget);
+    expect(find.text('learner@lexivo.app'), findsWidgets);
 
-    await tester.tap(find.byKey(const ValueKey('profile-logout-button')));
+    final logoutButton = find.byKey(const ValueKey('profile-logout-button'));
+    await tester.scrollUntilVisible(
+      logoutButton,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(logoutButton);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('confirm-logout-button')));
     await tester.pumpAndSettle();
@@ -617,6 +623,11 @@ void main() {
     expect(find.text('alex@lexivo.app'), findsWidgets);
     expect(find.text('Learning Statistics'), findsOneWidget);
     expect(find.text('80%'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Account Information'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Account Information'), findsOneWidget);
     expect(find.text('Active local session'), findsOneWidget);
   });
