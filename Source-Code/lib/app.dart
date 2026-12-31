@@ -15,6 +15,7 @@ import 'services/daily_challenge_service.dart';
 import 'services/history_service.dart';
 import 'services/progress_service.dart';
 import 'services/storage_service.dart';
+import 'services/streak_service.dart';
 import 'theme/app_theme.dart';
 
 enum _AppStage { splash, onboarding, login, register, home }
@@ -47,6 +48,7 @@ class _LexivoAppState extends State<LexivoApp> {
   final DailyChallengeService _dailyChallengeService = DailyChallengeService();
   final ProgressService _progressService = ProgressService();
   final HistoryService _historyService = HistoryService();
+  final StreakService _streakService = StreakService();
   late _AppStage _stage = _initialStage();
   bool _onboardingCompleted = false;
   int _selectedIndex = 0;
@@ -76,6 +78,7 @@ class _LexivoAppState extends State<LexivoApp> {
     _dailyChallengeService.dispose();
     _progressService.dispose();
     _historyService.dispose();
+    _streakService.dispose();
     super.dispose();
   }
 
@@ -93,6 +96,7 @@ class _LexivoAppState extends State<LexivoApp> {
     await _dailyChallengeService.load();
     await _progressService.load();
     await _historyService.load();
+    await _streakService.load();
     if (!mounted) return;
     _onboardingCompleted = completed;
   }
@@ -172,6 +176,7 @@ class _LexivoAppState extends State<LexivoApp> {
         bookmarkService: _bookmarkService,
         challengeService: _dailyChallengeService,
         progressService: _progressService,
+        streakService: _streakService,
         onStartPractice: () => setState(() => _selectedIndex = 2),
         onOpenVocabulary: () => setState(() => _selectedIndex = 1),
       ),
@@ -190,6 +195,7 @@ class _LexivoAppState extends State<LexivoApp> {
         progressService: _progressService,
         historyService: _historyService,
         bookmarkService: _bookmarkService,
+        streakService: _streakService,
         onLogout: _handleLogout,
       ),
     ];

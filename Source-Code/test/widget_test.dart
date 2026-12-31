@@ -15,6 +15,7 @@ import 'package:lexivo/screens/practice_screen.dart';
 import 'package:lexivo/screens/progress_dashboard_screen.dart';
 import 'package:lexivo/screens/quiz_screen.dart';
 import 'package:lexivo/screens/saved_screen.dart';
+import 'package:lexivo/screens/streak_screen.dart';
 import 'package:lexivo/screens/vocabulary_search_screen.dart';
 import 'package:lexivo/screens/word_detail_screen.dart';
 import 'package:lexivo/screens/word_match_screen.dart';
@@ -22,6 +23,7 @@ import 'package:lexivo/services/bookmark_service.dart';
 import 'package:lexivo/services/daily_challenge_service.dart';
 import 'package:lexivo/services/history_service.dart';
 import 'package:lexivo/services/progress_service.dart';
+import 'package:lexivo/services/streak_service.dart';
 
 void main() {
   setUp(() {
@@ -525,5 +527,27 @@ void main() {
     await tester.pump();
     expect(find.text('Vocabulary Quiz'), findsOneWidget);
     expect(find.text('Eloquent'), findsNothing);
+  });
+
+  testWidgets('StreakScreen tracks consecutive days and unlocks achievements', (tester) async {
+    final streakService = StreakService(clockDate: DateTime(2026, 12, 31));
+    addTearDown(streakService.dispose);
+    await streakService.load();
+
+    // Log 2 consecutive prior days so checking in today unlocks 3-Day Starter
+    await streakService.recordLearningDay(DateTime(2026, 12, 29));
+    await streakService.recordLearningDay(DateTime(2026, 12, 30));
+
+    await tester.pumpWidget(
+      MaterialApp(home: StreakScreen(streakService: streakService)),
+    );
+
+    expect(find.text('2 Days'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('streak-checkin-button')));
+    await tester.pump();
+
+    expect(find.text('3 Days'), findsOneWidget);
+    expect(find.text('Unlocked'), findsNWidgets(2));
   });
 }

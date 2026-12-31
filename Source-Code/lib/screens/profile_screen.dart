@@ -4,12 +4,14 @@ import '../models/auth_session.dart';
 import '../services/bookmark_service.dart';
 import '../services/history_service.dart';
 import '../services/progress_service.dart';
+import '../services/streak_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/lexivo_button.dart';
 import '../widgets/lexivo_card.dart';
 import 'learning_history_screen.dart';
 import 'progress_dashboard_screen.dart';
+import 'streak_screen.dart';
 
 /// Profile screen displaying user account, learning summary, and session controls.
 class ProfileScreen extends StatelessWidget {
@@ -19,6 +21,7 @@ class ProfileScreen extends StatelessWidget {
     this.progressService,
     this.historyService,
     this.bookmarkService,
+    this.streakService,
     this.onLogout,
   });
 
@@ -26,6 +29,7 @@ class ProfileScreen extends StatelessWidget {
   final ProgressService? progressService;
   final HistoryService? historyService;
   final BookmarkService? bookmarkService;
+  final StreakService? streakService;
   final Future<void> Function()? onLogout;
 
   String _formatDate(DateTime dt) {
@@ -114,6 +118,26 @@ class ProfileScreen extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
+                if (streakService != null) ...[
+                  ListTile(
+                    leading: const Icon(Icons.local_fire_department_outlined),
+                    title: const Text('Learning Streak'),
+                    subtitle: Text(
+                      '${streakService!.currentStreak} day streak • ${streakService!.unlockedAchievements.length} badges',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => StreakScreen(
+                            streakService: streakService!,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(),
+                ],
                 if (progressService != null) ...[
                   ListTile(
                     leading: const Icon(Icons.insights_rounded),

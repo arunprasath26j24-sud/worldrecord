@@ -4,6 +4,7 @@ import '../models/vocabulary_category.dart';
 import '../services/bookmark_service.dart';
 import '../services/daily_challenge_service.dart';
 import '../services/progress_service.dart';
+import '../services/streak_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/difficulty_level_section.dart';
@@ -11,6 +12,7 @@ import '../widgets/lexivo_card.dart';
 import '../widgets/lexivo_logo.dart';
 import 'daily_challenge_screen.dart';
 import 'progress_dashboard_screen.dart';
+import 'streak_screen.dart';
 import 'vocabulary_search_screen.dart';
 
 /// Main Home dashboard with greeting, search bar, daily word, stats, and categories.
@@ -23,6 +25,7 @@ class HomeScreen extends StatefulWidget {
     this.bookmarkService,
     this.challengeService,
     this.progressService,
+    this.streakService,
   });
 
   final VoidCallback onStartPractice;
@@ -31,6 +34,7 @@ class HomeScreen extends StatefulWidget {
   final BookmarkService? bookmarkService;
   final DailyChallengeService? challengeService;
   final ProgressService? progressService;
+  final StreakService? streakService;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -101,32 +105,47 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xxs + 2,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.warning.withValues(alpha: 0.14),
-                  borderRadius: AppSpacing.borderPill,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.local_fire_department_rounded,
-                      size: 16,
-                      color: AppColors.warning,
-                    ),
-                    const SizedBox(width: AppSpacing.xxs),
-                    Text(
-                      '7d',
-                      style: theme.textTheme.labelMedium?.copyWith(
+              InkWell(
+                key: const ValueKey('home-streak-pill'),
+                borderRadius: AppSpacing.borderPill,
+                onTap: widget.streakService == null
+                    ? null
+                    : () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => StreakScreen(
+                              streakService: widget.streakService!,
+                            ),
+                          ),
+                        );
+                      },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xxs + 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.warning.withValues(alpha: 0.14),
+                    borderRadius: AppSpacing.borderPill,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.local_fire_department_rounded,
+                        size: 16,
                         color: AppColors.warning,
-                        fontWeight: FontWeight.w700,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: AppSpacing.xxs),
+                      Text(
+                        '${widget.streakService?.currentStreak ?? 0}d',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: AppColors.warning,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
