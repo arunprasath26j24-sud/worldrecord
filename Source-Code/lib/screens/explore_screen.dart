@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/vocabulary_category.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/lexivo_card.dart';
+import 'vocabulary_search_screen.dart';
 
 /// Explore screen for discovering vocabulary topics and word collections.
 class ExploreScreen extends StatefulWidget {
@@ -37,7 +38,23 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final categories = _categories;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Explore')),
+      appBar: AppBar(
+        title: const Text('Explore'),
+        actions: [
+          IconButton(
+            key: const ValueKey('explore-open-search'),
+            tooltip: 'Search vocabulary',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const VocabularySearchScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: AppSpacing.screenPadding,
         children: [

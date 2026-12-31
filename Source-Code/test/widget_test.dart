@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lexivo/app.dart';
+import 'package:lexivo/models/word_entry.dart';
+import 'package:lexivo/screens/vocabulary_search_screen.dart';
+import 'package:lexivo/screens/word_detail_screen.dart';
 
 void main() {
   setUp(() {
@@ -174,5 +177,42 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
+  });
+
+  testWidgets('Vocabulary search shows suggestions and filters instantly', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: VocabularySearchScreen()),
+    );
+
+    expect(find.text('Suggested searches'), findsOneWidget);
+    expect(find.text('Eloquent'), findsWidgets);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('vocab-search-input')),
+      'pragmatic',
+    );
+    await tester.pump();
+    expect(find.text('1 found'), findsOneWidget);
+    expect(find.text('Pragmatic'), findsWidgets);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('vocab-search-input')),
+      'zzznomatch',
+    );
+    await tester.pump();
+    expect(find.text('No matching words'), findsOneWidget);
+  });
+
+  testWidgets('WordDetailScreen displays meaning, pronunciation, part of speech, and difficulty', (tester) async {
+    final word = WordEntry.sampleLibrary.first;
+    await tester.pumpWidget(
+      MaterialApp(home: WordDetailScreen(word: word)),
+    );
+
+    expect(find.text('Eloquent'), findsOneWidget);
+    expect(find.text('/ˈel.ə.kwənt/'), findsOneWidget);
+    expect(find.text('Adjective'), findsOneWidget);
+    expect(find.text('Advanced'), findsOneWidget);
+    expect(find.text(word.definition), findsOneWidget);
   });
 }

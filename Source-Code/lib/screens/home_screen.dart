@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/lexivo_card.dart';
 import '../widgets/lexivo_logo.dart';
+import 'vocabulary_search_screen.dart';
 
 /// Main Home dashboard with greeting, search bar, daily word, stats, and categories.
 class HomeScreen extends StatefulWidget {
@@ -126,6 +127,13 @@ class _HomeScreenState extends State<HomeScreen> {
             key: const ValueKey('home-search-field'),
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value),
+            onSubmitted: (value) {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => VocabularySearchScreen(initialQuery: value),
+                ),
+              );
+            },
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               hintText: 'Search words or categories...',
