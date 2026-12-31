@@ -8,6 +8,7 @@ import '../theme/app_spacing.dart';
 import '../widgets/flashcard_widget.dart';
 import '../widgets/lexivo_button.dart';
 import '../widgets/lexivo_card.dart';
+import 'quiz_screen.dart';
 
 /// Interactive flashcard practice screen with 3D flip animations and deck progress.
 class PracticeScreen extends StatefulWidget {
@@ -101,7 +102,26 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final deck = _deck;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Practice')),
+      appBar: AppBar(
+        title: const Text('Practice'),
+        actions: [
+          TextButton.icon(
+            key: const ValueKey('practice-open-quiz-button'),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => QuizScreen(
+                    words: widget.words,
+                    initialDifficulty: _selectedDifficulty,
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.quiz_outlined, size: 18),
+            label: const Text('Quiz'),
+          ),
+        ],
+      ),
       body: ListView(
         padding: AppSpacing.screenPadding,
         children: [

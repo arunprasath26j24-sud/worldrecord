@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lexivo/app.dart';
+import 'package:lexivo/models/quiz_question.dart';
 import 'package:lexivo/models/word_entry.dart';
 import 'package:lexivo/screens/practice_screen.dart';
+import 'package:lexivo/screens/quiz_screen.dart';
 import 'package:lexivo/screens/saved_screen.dart';
 import 'package:lexivo/screens/vocabulary_search_screen.dart';
 import 'package:lexivo/screens/word_detail_screen.dart';
@@ -310,5 +312,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Card 2 of 12'), findsOneWidget);
     expect(find.text('Resilient'), findsOneWidget);
+  });
+
+  testWidgets('QuizScreen renders 4 options, validates answers, and shows feedback', (tester) async {
+    final questions = QuizQuestion.generate(
+      library: WordEntry.sampleLibrary,
+      seed: 42,
+    ).take(2).toList();
+
+    await tester.pumpWidget(
+      MaterialApp(home: QuizScreen(questions: questions)),
+    );
+
+    expect(find.text('Question 1 of 2'), findsOneWidget);
+    expect(find.byKey(const ValueKey('quiz-option-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('quiz-option-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('quiz-option-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('quiz-option-3')), findsOneWidget);
+
+    // Select a wrong option and verify instant negative feedback
+    final wrongIndex = (questions.first.correctIndex + 1) % 4;
+    await tester.tap(find.byKey(ValueKey('quiz-option-$wrongIndex')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('quiz-feedback-banner')), findsOneWidget);
+    expect(find.text('Not quite right'), findsOneWidget);
+    expect(find.text('Score: 0'), findsOneWidget);
+
+    // Advance to question 2 and select the correct option
+    await tester.tap(find.byKey(const ValueKey('quiz-next-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Question 2 of 2'), findsOneWidget);
+
+    await tester.tap(find.byKey(ValueKey('quiz-option-${questions[1].correctIndex}')));
+    await tester.pump();
+    expect(find.text('Correct answer!'), findsOneWidget);
+    expect(find.text('Score: 1'), findsOneWidget);
+
+    // Complete quiz and view summary
+    await tester.tap(find.byKey(const ValueKey('quiz-next-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Quiz Complete!'), findsOneWidget);
+    expect(find.text('1 / 2 correct (50%)'), findsOneWidget);
   });
 }
