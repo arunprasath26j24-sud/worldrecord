@@ -4,7 +4,7 @@
 > **Platform:** Android & Web (Flutter)  
 > **Package Name:** `lexivo` (`com.example.lexivo`)  
 > **Latest Release:** `v1.0.0` (In Progress)  
-> **Status:** Quiz, Flashcards, Saved Words, Bookmarks, Difficulty Levels, Categories, Beginner Examples, Pronunciation, Word Detail, Search, 5-Tab Nav, Home, Auth, Onboarding, Splash & Design System Complete
+> **Status:** Fill-in-the-Blanks, Quiz, Flashcards, Saved Words, Bookmarks, Difficulty Levels, Categories, Beginner Examples, Pronunciation, Word Detail, Search, 5-Tab Nav, Home, Auth, Onboarding, Splash & Design System Complete
 
 ---
 
@@ -66,6 +66,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 - **5-Tab Bottom Navigation (`LexivoApp`):** **Home**, **Explore** (`ExploreScreen`), **Practice** (`PracticeScreen`), **Saved** (`SavedScreen`), and **Profile** (`ProfileScreen` with active session info and sign-out confirmation).
 - **`VocabularySearchScreen`** (`lib/screens/vocabulary_search_screen.dart`) — Instant search across terms, definitions, categories, parts of speech, and synonyms with clickable suggestion chips, live autocomplete, bookmark toggles, and navigation to `WordDetailScreen`.
 - **`WordDetailScreen`** (`lib/screens/word_detail_screen.dart`) — Detailed vocabulary view featuring the word hero card, phonetic pronunciation with `PronunciationControl`, part of speech, color-coded difficulty level (`Beginner` / `Intermediate` / `Advanced`), meaning, numbered beginner-friendly **Simple Examples & Usage** cards (`ExampleSentence`), synonyms, bookmark toggle, and practice button.
+- **`FillBlankQuestion` & `FillBlankScreen`** (`lib/models/fill_blank_question.dart`, `lib/screens/fill_blank_screen.dart`) — Contextual fill-in-the-blanks activity launched from `PracticeScreen` with difficulty filters, sentence cards with blank masking, optional meaning hint toggle, 4 word options, instant validation & usage explanation, live score, and completion summary with retry.
 - **`QuizQuestion` & `QuizScreen`** (`lib/models/quiz_question.dart`, `lib/screens/quiz_screen.dart`) — 4-option multiple-choice vocabulary quiz launched from `PracticeScreen` with difficulty filters (`All / Beginner / Intermediate / Advanced`), live score & progress bar, answer validation, color-coded instant feedback banner with example sentence, and a completion summary screen with retry support.
 - **`FlashcardWidget` & `PracticeScreen`** (`lib/widgets/flashcard_widget.dart`, `lib/screens/practice_screen.dart`) — Interactive 3D flip flashcards showing the word, pronunciation, category, and difficulty on the front, and meaning with beginner example & explanation on the back. Includes deck progress bar, difficulty filters, play/pause audio, bookmark toggle, **Still learning / Got it** counters, and Previous/Next navigation.
 - **`BookmarkService` & `SavedScreen`** (`lib/services/bookmark_service.dart`, `lib/screens/saved_screen.dart`) — App-wide persistent bookmarking backed by `SharedPreferences`. Users can view, live-search, filter by difficulty (`All / Beginner / Intermediate / Advanced`), play pronunciation inline, tap to revisit full `WordDetailScreen` entries, and remove bookmarks with Undo snackbar support.
@@ -103,6 +104,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 │   ├── lib/
 │   │   ├── models/
 │   │   │   ├── auth_session.dart     # Active user session model
+│   │   │   ├── fill_blank_question.dart # Fill-in-the-blanks model & generator
 │   │   │   ├── onboarding_item.dart  # Onboarding slide model
 │   │   │   ├── quiz_question.dart    # 4-option quiz model & generator
 │   │   │   ├── vocabulary_category.dart # Dashboard category model & defaults
@@ -117,6 +119,7 @@ All design tokens live in `Source-Code/lib/theme/` and reusable components live 
 │   │   │   ├── vocabulary_search_screen.dart
 │   │   │   ├── word_detail_screen.dart
 │   │   │   ├── practice_screen.dart
+│   │   │   ├── fill_blank_screen.dart
 │   │   │   ├── quiz_screen.dart
 │   │   │   ├── saved_screen.dart
 │   │   │   ├── profile_screen.dart

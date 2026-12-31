@@ -8,6 +8,7 @@ import '../theme/app_spacing.dart';
 import '../widgets/flashcard_widget.dart';
 import '../widgets/lexivo_button.dart';
 import '../widgets/lexivo_card.dart';
+import 'fill_blank_screen.dart';
 import 'quiz_screen.dart';
 
 /// Interactive flashcard practice screen with 3D flip animations and deck progress.
@@ -105,6 +106,21 @@ class _PracticeScreenState extends State<PracticeScreen> {
       appBar: AppBar(
         title: const Text('Practice'),
         actions: [
+          TextButton.icon(
+            key: const ValueKey('practice-open-blanks-button'),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => FillBlankScreen(
+                    words: widget.words,
+                    initialDifficulty: _selectedDifficulty,
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.edit_note_rounded, size: 18),
+            label: const Text('Blanks'),
+          ),
           TextButton.icon(
             key: const ValueKey('practice-open-quiz-button'),
             onPressed: () {

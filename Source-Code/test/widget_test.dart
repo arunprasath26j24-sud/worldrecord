@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lexivo/app.dart';
+import 'package:lexivo/models/fill_blank_question.dart';
 import 'package:lexivo/models/quiz_question.dart';
 import 'package:lexivo/models/word_entry.dart';
+import 'package:lexivo/screens/fill_blank_screen.dart';
 import 'package:lexivo/screens/practice_screen.dart';
 import 'package:lexivo/screens/quiz_screen.dart';
 import 'package:lexivo/screens/saved_screen.dart';
@@ -353,5 +355,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Quiz Complete!'), findsOneWidget);
     expect(find.text('1 / 2 correct (50%)'), findsOneWidget);
+  });
+
+  testWidgets('FillBlankScreen shows blanked sentence, hint, validates word, and completes', (tester) async {
+    final questions = FillBlankQuestion.generate(
+      library: WordEntry.sampleLibrary,
+      seed: 7,
+    ).take(2).toList();
+
+    await tester.pumpWidget(
+      MaterialApp(home: FillBlankScreen(questions: questions)),
+    );
+
+    expect(find.text('Sentence 1 of 2'), findsOneWidget);
+    expect(find.text(questions.first.sentenceWithBlank), findsOneWidget);
+
+    // Toggle meaning hint
+    await tester.tap(find.byKey(const ValueKey('fill-blank-hint-button')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('fill-blank-hint-text')), findsOneWidget);
+
+    // Pick correct word on sentence 1
+    await tester.tap(
+      find.byKey(ValueKey('fill-blank-option-${questions.first.correctIndex}')),
+    );
+    await tester.pump();
+    expect(find.text('Spot on!'), findsOneWidget);
+    expect(find.text(questions.first.fullSentence), findsOneWidget);
+    expect(find.text('Score: 1'), findsOneWidget);
+
+    // Advance and pick wrong word on sentence 2
+    await tester.tap(find.byKey(const ValueKey('fill-blank-next-button')));
+    await tester.pumpAndSettle();
+    final wrongIndex = (questions[1].correctIndex + 1) % 4;
+    await tester.tap(find.byKey(ValueKey('fill-blank-option-$wrongIndex')));
+    await tester.pump();
+    expect(
+      find.text('Correct word: ${questions[1].correctWord}'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('fill-blank-next-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Activity Complete!'), findsOneWidget);
+    expect(find.text('1 / 2 completed (50%)'), findsOneWidget);
   });
 }
